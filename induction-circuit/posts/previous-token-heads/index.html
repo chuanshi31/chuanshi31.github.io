@@ -36,7 +36,8 @@ and so on. The ramp comes from the antisymmetric part of
 The ramp has two flaws: it rises again far away, and it still slightly
 prefers the token itself. The positive symmetric part
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-acts as a window that removes the far peak. The negative symmetric part
+favours keys whose position is close to the query’s position, so it acts
+as a window and removes the far peak. The negative symmetric part
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
 removes the token itself by rewarding content that differs. When the
 token at
@@ -749,18 +750,24 @@ middle plane with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mo>−</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\varphi=-90^\circ</annotation></semantics></math>.
 </figcaption>
 </figure>
+<p>In the form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mi>i</mi></msub><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_i\cos(\theta_i\Delta)+B_i\sin(\theta_i\Delta)</annotation></semantics></math>
+of Section 3.1, the slow ramp is the sine term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B_i\sin(\theta_i\Delta)</annotation></semantics></math>.
+In a slow plane the cosine term
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_i\cos(\theta_i\Delta)</annotation></semantics></math>
+is nearly constant over the context, so it adds the same amount to every
+key and does not change where the head attends.</p>
 <p>In trained writers, the slow ramp is too shallow to separate
 neighbours: it changes by only
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">c\theta</annotation></semantics></math>
 per step. Its job is to push far keys down, by an amount that grows with
-distance. When we remove the sine part
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>)
-of the slow-plane carriers from the scores, attention to far keys rises
-and attention to
+distance. To test this, we delete the ramp term of the slow planes from
+the head’s scores and recompute its attention. In every model, attention
+to far keys rises and attention to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
-falls in every model. Removing the cosine part
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>),
-which is nearly constant over the context, changes almost nothing.</p>
+falls. Deleting the nearly constant cosine term instead changes almost
+nothing.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -771,15 +778,15 @@ which is nearly constant over the context, changes almost nothing.</p>
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model (writers)</th>
-<th style="text-align: right;">Remove slow sine
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>):
+<th style="text-align: right;">Delete slow ramp
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>sin</mo></mrow><annotation encoding="application/x-tex">B_i\sin</annotation></semantics></math>):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
 prev</th>
 <th
 style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
 far</th>
-<th style="text-align: right;">Remove slow cosine
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>):
+<th style="text-align: right;">Delete slow cosine
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>cos</mo></mrow><annotation encoding="application/x-tex">A_i\cos</annotation></semantics></math>):
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
 prev</th>
 </tr>

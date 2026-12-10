@@ -24,11 +24,11 @@ and only 5–8% in its negative symmetric part
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>.
 Ordinary head pairs show about 25%, 25% and 50%.</li>
 <li><strong>Why.</strong> A token can only be recognised by the part of
-it that stays the same across contexts, its <em>center</em>. Because the
-residual stream is a sum, this center is simply the average of the
-token’s representations, and averages over just two contexts already
-identify every one of 512 tokens. When a token meets itself, the
-antisymmetric part of
+it that stays the same across contexts, its <em>center</em>. We estimate
+it as the average of the token’s representations over contexts. Because
+the score is bilinear, the context parts then drop out of the average
+margin in random text, and averages over just two contexts already tell
+tokens apart. When a token meets itself, the antisymmetric part of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 scores zero. When tokens are compared in both roles, only one term
 survives, and only
@@ -37,22 +37,26 @@ turns the differences between tokens into a higher score for the same
 token.</li>
 <li><strong>Evidence.</strong> The part of the margin read by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-from token differences carries 76–90% of the total margin. The
-directions of
+from token differences carries 76–90% of the total margin.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+can only read a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>-dimensional
+subspace, and this subspace is placed almost at random with respect to
+token differences. Inside it, however, the directions of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-lean toward the directions in which tokens differ most (2.1–3.8 times
-the random level). Rotating these directions while keeping the
-eigenvalues moves the Reader’s attention from 25–36% (worst), no better
-than removing the route, to 70–80% (best).</li>
+lean toward the directions in which tokens differ most. Rotating these
+directions while keeping the eigenvalues moves the Reader’s attention
+from 25–36% (worst), no better than removing the route, to 70–80%
+(best).</li>
 <li><strong>Why one
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 is enough.</strong> In rotary models
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 changes with the distance between query and key. Almost all of its
 energy (84–99%) sits in non-rotary dimensions and slow rotary planes,
-and we prove that this keeps
+and a bound shows that this keeps
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
-nearly the same at every distance.</li>
+stable across distances.</li>
 </ul>
 </div>
 <section id="circuit">
@@ -200,7 +204,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">57 ± 14</td>
 <td style="text-align: right;">8 ± 5</td>
 <td style="text-align: right;">35 ± 10</td>
-<td style="text-align: right;">4.4</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -208,7 +212,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">25 ± 3</td>
 <td style="text-align: right;">50 ± 1</td>
-<td style="text-align: right;">0.06</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">GPT-2</td>
@@ -216,7 +220,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">63 ± 7</td>
 <td style="text-align: right;">5 ± 1</td>
 <td style="text-align: right;">32 ± 5</td>
-<td style="text-align: right;">9.6</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -224,7 +228,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">27 ± 7</td>
 <td style="text-align: right;">24 ± 7</td>
 <td style="text-align: right;">49 ± 2</td>
-<td style="text-align: right;">0.13</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OLMo</td>
@@ -232,7 +236,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">61 ± 12</td>
 <td style="text-align: right;">5 ± 3</td>
 <td style="text-align: right;">33 ± 8</td>
-<td style="text-align: right;">15.0</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -240,7 +244,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">50 ± 0</td>
-<td style="text-align: right;">0.36</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Qwen2.5</td>
@@ -248,7 +252,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">59 ± 15</td>
 <td style="text-align: right;">8 ± 6</td>
 <td style="text-align: right;">34 ± 10</td>
-<td style="text-align: right;">7.6</td>
+<td style="text-align: right;"></td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -256,7 +260,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">26 ± 8</td>
 <td style="text-align: right;">25 ± 7</td>
 <td style="text-align: right;">49 ± 3</td>
-<td style="text-align: right;">0.11</td>
+<td style="text-align: right;"></td>
 </tr>
 </tbody>
 </table>
@@ -312,57 +316,33 @@ structure of
 makes it positive.</p>
 </section>
 <section id="centers">
-<h2
-id="a-tokens-center-is-an-average-because-the-residual-stream-is-a-sum">4.
-A token’s center is an average, because the residual stream is a
-sum</h2>
+<h2 id="a-tokens-center">4. A token’s center</h2>
 <p>To recognise “the same token”,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 must compare something that does not change with the context. We call
-this the token’s <strong>center</strong>: its representation with the
-context-dependent part removed. We estimate the center of token
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
-by averaging its representations over many contexts. This section
-explains why an average is the right tool.</p>
-<p><strong>The residual stream adds.</strong> At any layer, the residual
-stream at a position is the sum of everything written into it so
-far:</p>
-<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">token</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">position</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><munder><mo>∑</mo><mtext mathvariant="normal">heads</mtext></munder><mtext mathvariant="normal">output</mtext><mo>+</mo><munder><mo>∑</mo><mtext mathvariant="normal">MLPs</mtext></munder><mtext mathvariant="normal">output</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
-x = e(\text{token}) + p(\text{position}) + \sum_{\text{heads}} \text{output} + \sum_{\text{MLPs}} \text{output}.
+this the token’s <strong>center</strong>. This section defines it, shows
+what it buys us, and states what it does not guarantee.</p>
+<p><strong>Definition.</strong> Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+be a head’s input at one occurrence of token
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+after LayerNorm and after removing the mean input at that position (see
+below). We define the center as the average over contexts, and the
+deviation as what is left:</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>μ</mi><mi>s</mi></msub><mo>=</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>y</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>ε</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y = \mu_s + \varepsilon,\qquad \mu_s = \mathbb E[\,y \mid s\,],\qquad \mathbb E[\,\varepsilon\mid s\,]=0 .
 </annotation></semantics></math></div></p>
-<p>No component multiplies or overwrites another; each one adds its
-vector. Some of these vectors depend only on the token, such as the
-embedding. Others depend on the context: which tokens came before, what
-earlier heads attended to.</p>
-<p>Collect all of this into two pieces for one occurrence of token
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>:</p>
-<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>μ</mi><mi>s</mi></msub><mo>=</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>x</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>ε</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
-x = \mu_s + \varepsilon,\qquad \mu_s = \mathbb E[\,x \mid s\,],\qquad \mathbb E[\,\varepsilon\mid s\,]=0 .
-</annotation></semantics></math></div></p>
-<p>Because
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
-is a sum, its average is the sum of the averages of its parts. The
-center
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>
-therefore collects every part that the token brings along in every
-context, plus the average push from its contexts. The deviation
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math>
-collects what is left, a sum of pieces that each average to zero for
-this token. In a model where context <em>multiplied</em> the token’s
-vector instead of adding to it, the average would mix token and context,
-and no single vector would play the role of the token. In a transformer,
-adding is all the residual stream ever does.</p>
-<p><strong>Position is removed the same way.</strong> The position
-embedding is added too. Averaging all inputs at the same position, over
-many sequences, gives the part that belongs to that position, and we
-subtract it before computing centers.</p>
-<p><strong>The score is bilinear, so the split carries through.</strong>
-Put
+<p>This is a definition, not an assumption: every occurrence can be
+written this way. We define it directly on the normalized input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
+which is what the head reads, so the scale division inside LayerNorm
+needs no separate treatment.</p>
+<p><strong>What the definition gives.</strong> Put
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">u=\mu_s+\varepsilon_u</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>s</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">y_s=\mu_s+\varepsilon_s</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">y_j=\mu_j+\varepsilon_j</annotation></semantics></math>
-into the margin. Each side has two parts, so the margin splits into
+into the margin. The score is bilinear, so the margin splits into
 exactly four terms:</p>
 <p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><munder><munder><mrow><msubsup><mi>μ</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">centers</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>μ</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">key deviation</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>ε</mi><mi>u</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">query deviation</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>ε</mi><mi>u</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">both</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
 m = \underbrace{\mu_s^\top C(\mu_s-\mu_j)}_{\text{centers}}
@@ -370,18 +350,38 @@ m = \underbrace{\mu_s^\top C(\mu_s-\mu_j)}_{\text{centers}}
 + \underbrace{\varepsilon_u^\top C(\mu_s-\mu_j)}_{\text{query deviation}}
 + \underbrace{\varepsilon_u^\top C(\varepsilon_s-\varepsilon_j)}_{\text{both}} .
 </annotation></semantics></math></div></p>
-<p>The two middle terms contain one deviation each, multiplied by fixed
-centers. Since every deviation averages to zero, so do these terms: they
-add noise to single keys but do not move the mean margin. The last term
-averages to zero unless the query and the correct key share part of
-their context, as in repeated text. So, averaged over contexts,
-<strong>the margin is decided by the centers</strong>.</p>
-<p>This is also why “the center is the average” is not an arbitrary
-choice. The average is the only choice of
+<p>With the tokens fixed, the two middle terms are linear in a single
+deviation, so they average to zero over contexts. They add noise to
+single keys but do not move the mean margin. The last term averages to
+zero only if the deviations of the query and of the keys are
+uncorrelated. This holds approximately in random-token sequences, but
+not in repeated text, where the query and the correct key share their
+context. So, <strong>under this condition, the mean margin is set by the
+centers</strong>. This is a statement about the mean margin, which is a
+logit difference; attention is a nonlinear function of the logits and is
+not decided by the mean alone.</p>
+<p>The average is also the natural choice of center. It is the only
+choice of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>
-for which the one-deviation terms vanish on average. It is also the
-single vector closest, in mean squared distance, to all the occurrences
-of the token.</p>
+for which the one-deviation terms vanish for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
+and it is the vector closest, in mean squared distance, to all
+occurrences of the token.</p>
+<p><strong>Why the average is a reasonable picture of a token.</strong>
+The residual stream is a sum: the embedding, the position embedding and
+the outputs of every head and MLP are added, and none of them multiplies
+or overwrites another. A part that depends only on the token, such as
+its embedding, therefore enters the average unchanged, and parts that
+depend on the context add their own average and their own deviation.
+This makes it plausible that the average keeps the token’s identity
+rather than mixing it with the context.</p>
+<p>It does not guarantee it. The outputs of heads and MLPs can depend on
+the token and the context together, and their mean over contexts is
+absorbed into the center. The center is therefore “everything the token
+brings on average”, not “the token alone”. Removing the mean input at
+each position also assumes that position and token add separately, which
+holds only approximately. Whether the average actually identifies the
+token is an empirical question, which we test next.</p>
 <figure class="wide">
 <img src="assets/fig3-centers.svg" alt="Left: a residual vector drawn as a sum of contributions. Right: occurrences of two tokens scattered around their centers, with the center difference.">
 <figcaption>
@@ -392,14 +392,6 @@ centers. Averaging cancels the scatter and leaves the centers.
 Schematic.
 </figcaption>
 </figure>
-<p>One caveat: the head reads
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathrm{LN}(x)</annotation></semantics></math>,
-not
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
-LayerNorm is a fixed linear map followed by division by the token’s own
-scale. The linear map keeps the sum a sum. The division would break it
-only if the scale changed a lot from context to context, which
-normalization itself keeps small.</p>
 <p><strong>A test: the average identifies the token.</strong> If the
 center carries the token’s identity, an average over a few contexts
 should be enough to tell tokens apart. We take 512 tokens and place each
@@ -425,7 +417,9 @@ chance. The same token in other contexts has a cosine of 0.82–0.99 with
 itself; the most similar other token reaches only 0.26–0.41. The test
 also works across adjacent layers, with the query at one layer and the
 reference at the layer below. This supports comparing the Writer’s and
-the Reader’s inputs through one set of centers.</p>
+the Reader’s inputs through one set of centers. These results support
+the picture above but do not establish it in general: the test uses
+random-token contexts and a sample of 512 tokens.</p>
 </section>
 <section id="why">
 <h2 id="why-c-concentrates-its-energy-in-h">5. Why
@@ -498,8 +492,8 @@ with centers
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math>.
-By Section 4, the mean margin depends on the centers, so the query and
-the token before the correct key are both
+By Section 4, in random text the mean margin depends only on the
+centers, so the query and the token before the correct key are both
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>,
 and the token before the other key is
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\mu_j</annotation></semantics></math>:</p>
@@ -631,56 +625,14 @@ on the same term is small: the gain from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
 is 6.6–13.2 times larger. In control pairs this ratio is only 1.0–1.4,
 so gain and loss nearly cancel.</p>
-<h3 id="the-directions-of-h-lean-toward-those-of-s">6.2 The directions
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-lean toward those of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></h3>
-<p>To compare directions, we weight each eigendirection of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-and of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
-by its eigenvalue and average their squared cosines:</p>
-<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></munder><msub><mi>λ</mi><mi>i</mi></msub><msub><mi>s</mi><mi>j</mi></msub><mspace width="0.167em"></mspace><msup><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>a</mi><mi>i</mi><mi>⊤</mi></msubsup><msub><mi>v</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mo>+</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>=</mo><mfrac><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>H</mi><mo>+</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
-\eta=\frac{\sum_{i,j}\lambda_i s_j\,(a_i^\top v_j)^2}{\operatorname{tr}(H^+)\operatorname{tr}(S)}=\frac{\langle H^+,S\rangle}{\operatorname{tr}(H^+)\operatorname{tr}(S)} .
-</annotation></semantics></math></div></p>
-<p>For random directions in a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>-dimensional
-space,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">\eta=1/d</annotation></semantics></math>.
-Writer–Reader pairs reach <strong>2.1–3.8 times</strong> this level;
-control pairs 0.7–1.2 times.</p>
-<figure class="wide">
-<img src="assets/fig4-evidence.svg" alt="Three bar charts comparing Writer-Reader and control pairs: share of the margin carried by H+ on S, ratio of H+ gain to H- loss, and weighted overlap of H+ and S.">
-<figcaption>
-<strong>Figure 5.</strong> (A) Share of the total margin carried by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle</annotation></semantics></math>.
-(B) Gain from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-over loss from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
-on the difference term,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>−</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle/|\langle H^-,S\rangle|</annotation></semantics></math>.
-(C) Weighted overlap
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>,
-in units of the random level
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">1/d</annotation></semantics></math>.
-Means over the models of each family.
-</figcaption>
-</figure>
 <table style="width:100%;">
 <colgroup>
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -692,8 +644,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>−</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle H^-,S\rangle</annotation></semantics></math></th>
 <th style="text-align: right;">Share (%)</th>
 <th style="text-align: right;">Gain / loss</th>
-<th
-style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mspace width="0.167em"></mspace><mi>d</mi></mrow><annotation encoding="application/x-tex">\eta\,d</annotation></semantics></math></th>
 </tr>
 </thead>
 <tbody>
@@ -704,7 +654,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.57</td>
 <td style="text-align: right;">85.5</td>
 <td style="text-align: right;">6.6</td>
-<td style="text-align: right;">3.12</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -713,7 +662,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.36</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">1.05</td>
-<td style="text-align: right;">1.10</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">GPT-2</td>
@@ -722,7 +670,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.82</td>
 <td style="text-align: right;">87.5</td>
 <td style="text-align: right;">10.3</td>
-<td style="text-align: right;">2.10</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -731,7 +678,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−1.09</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">1.07</td>
-<td style="text-align: right;">0.71</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OLMo</td>
@@ -740,7 +686,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−1.27</td>
 <td style="text-align: right;">89.7</td>
 <td style="text-align: right;">10.6</td>
-<td style="text-align: right;">3.45</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -749,7 +694,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.73</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">1.40</td>
-<td style="text-align: right;">1.18</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Qwen2.5</td>
@@ -758,7 +702,6 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.44</td>
 <td style="text-align: right;">75.5</td>
 <td style="text-align: right;">13.2</td>
-<td style="text-align: right;">3.80</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -767,10 +710,164 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">−0.30</td>
 <td style="text-align: right;">–</td>
 <td style="text-align: right;">1.16</td>
-<td style="text-align: right;">0.90</td>
 </tr>
 </tbody>
 </table>
+<h3 id="inside-the-space-c-can-read-h-leans-toward-s">6.2 Inside the
+space
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+can read,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+leans toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math></h3>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+is a product of low-rank maps. Its symmetric part lives in the span of
+its column space (set by the Reader’s query) and its row space (set by
+the Writer’s value), which has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>
+dimensions: 128 in GPT-2 Small, out of 768.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+cannot point outside this space. So we ask two separate questions, with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+an orthonormal basis of this space and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>B</mi></msub><mo>=</mo><msup><mi>B</mi><mi>⊤</mi></msup><mi>S</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">S_B=B^\top SB</annotation></semantics></math>.</p>
+<p><strong>Does the space itself capture token differences?</strong> The
+share of the variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+inside the space is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mi>B</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mo>tr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{tr}(S_B)/\operatorname{tr}(S)</annotation></semantics></math>.
+A random space of the same size captures
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub><mi>/</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">2d_h/d</annotation></semantics></math>
+on average.</p>
+<p><strong>Inside the space, does
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+point along
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>B</mi></msub><annotation encoding="application/x-tex">S_B</annotation></semantics></math>?</strong>
+We use two measures. The weighted one is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><msub><mi>S</mi><mi>B</mi></msub><mo stretchy="false" form="postfix">⟩</mo><mi>/</mi><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><msub><mi>S</mi><mi>B</mi></msub><msub><mo stretchy="false" form="postfix">⟩</mo><mtext mathvariant="normal">best</mtext></msub></mrow><annotation encoding="application/x-tex">\rho=\langle H^+,S_B\rangle/\langle H^+,S_B\rangle_{\text{best}}</annotation></semantics></math>,
+where the best value pairs the eigenvalues of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+with those of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>B</mi></msub><annotation encoding="application/x-tex">S_B</annotation></semantics></math>
+in order; it is 1 for perfect alignment. The unweighted one is the
+overlap of the leading 16 directions,</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>O</mi><mn>16</mn></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>16</mn></mfrac><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">∥</mo><msubsup><mi>U</mi><mn>16</mn><mi>⊤</mi></msubsup><msub><mi>V</mi><mn>16</mn></msub><msubsup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">∥</mo><mi>F</mi><mn>2</mn></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+O_{16}=\tfrac1{16}\big\|U_{16}^\top V_{16}\big\|_F^2,
+</annotation></semantics></math></div></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mn>16</mn></msub><annotation encoding="application/x-tex">U_{16}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>V</mi><mn>16</mn></msub><annotation encoding="application/x-tex">V_{16}</annotation></semantics></math>
+hold the top 16 eigenvectors of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+and of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>B</mi></msub><annotation encoding="application/x-tex">S_B</annotation></semantics></math>.
+It is 1 if the two subspaces coincide, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">16/(2d_h)</annotation></semantics></math>
+on average for random directions.</p>
+<div class="table-note">
+Selected Writer–Reader pairs, with the random level and control pairs
+for comparison. Means over the models of each family.
+</div>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Family</th>
+<th style="text-align: right;">Variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+in the space (%): selected / random / control</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>:
+selected / random / control</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mn>16</mn></msub><annotation encoding="application/x-tex">O_{16}</annotation></semantics></math>:
+selected / random / control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pythia</td>
+<td style="text-align: right;">23.5 / 16.3 / 16.2</td>
+<td style="text-align: right;">0.52 / 0.26 / 0.31</td>
+<td style="text-align: right;">0.34 / 0.09 / 0.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">GPT-2</td>
+<td style="text-align: right;">17.6 / 14.6 / 11.7</td>
+<td style="text-align: right;">0.56 / 0.33 / 0.28</td>
+<td style="text-align: right;">0.29 / 0.13 / 0.09</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">OLMo</td>
+<td style="text-align: right;">19.1 / 14.3 / 14.8</td>
+<td style="text-align: right;">0.58 / 0.23 / 0.30</td>
+<td style="text-align: right;">0.47 / 0.13 / 0.16</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Qwen2.5</td>
+<td style="text-align: right;">13.2 / 12.6 / 11.2</td>
+<td style="text-align: right;">0.46 / 0.13 / 0.21</td>
+<td style="text-align: right;">0.39 / 0.08 / 0.08</td>
+</tr>
+</tbody>
+</table>
+<p>The two questions have different answers.</p>
+<ul>
+<li><strong>The space is placed almost at random.</strong> It holds only
+0.5–7 points more of the variance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+than a random space of the same size, while the best space of that size
+would hold 67–91%. Control pairs sit at the random level.</li>
+<li><strong>Inside the space,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+turns toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>.</strong>
+Its leading 16 directions overlap those of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>B</mi></msub><annotation encoding="application/x-tex">S_B</annotation></semantics></math>
+2.3–5.0 times more than random directions, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+covers 34–45% of the distance from the random level to perfect
+alignment. Control pairs stay at the random level on both measures.
+Qwen2.5 shows the contrast most clearly: its space captures only 0.5
+points more than random, yet inside it the learned
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+is 0.46 against 0.13 for random directions.</li>
+</ul>
+<p>The alignment is partial. Token differences are spread over many
+directions (the top 16 eigenvalues of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+hold only 26–30% of its trace, the top 64 hold 47–59%), and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+also serves other inputs. Our derivation predicts that leaning toward
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+raises the margin; it does not predict full alignment.</p>
+<figure class="wide">
+<img src="assets/fig4-evidence.svg" alt="Three bar charts comparing Writer-Reader and control pairs: share of the margin carried by H+ on S, ratio of H+ gain to H- loss, and weighted overlap of H+ and S.">
+<figcaption>
+<strong>Figure 5.</strong> (A) Share of the total margin carried by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle</annotation></semantics></math>.
+(B) Gain from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+over loss from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+on the difference term,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo><mi>/</mi><mrow><mo stretchy="true" form="prefix">|</mo><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>−</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle/|\langle H^-,S\rangle|</annotation></semantics></math>.
+(C) Overlap of the leading 16 directions of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>B</mi></msub><annotation encoding="application/x-tex">S_B</annotation></semantics></math>
+inside the space
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+can read, in units of the random level. Means over the models of each
+family.
+</figcaption>
+</figure>
 <h3 id="the-directions-decide-the-attention">6.3 The directions decide
 the attention</h3>
 <p>Energy in
@@ -791,10 +888,16 @@ are paired with the strongest directions of
 in order;</li>
 <li><strong>worst</strong>: they are paired in reverse order;</li>
 <li><strong>random</strong>: random rotations (8 draws);</li>
-<li><strong>learned</strong>: the trained directions; We then recompute
-the Reader’s attention on the correct position, with all other logit
-terms fixed, for 575 routes in 19 models. As a reference, we also
-<strong>remove the route</strong>: we subtract this Writer’s whole term
+<li><strong>learned</strong>: the trained directions; All rotations stay
+inside the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>-dimensional
+space of Section 6.2, so “best” means the best alignment that this
+route’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
+can reach. We then recompute the Reader’s attention on the correct
+position, with all other logit terms fixed, for 575 routes in 19 models.
+As a reference, we also <strong>remove the route</strong>: we subtract
+this Writer’s whole term
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>u</mi><mi>⊤</mi></msup><mi>C</mi><mspace width="0.167em"></mspace><mi>y</mi></mrow><annotation encoding="application/x-tex">u^\top C\,y</annotation></semantics></math>
 (its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>,
@@ -1407,6 +1510,17 @@ tokens. Each average is of two unit-normalized occurrences.</li>
 attention after removing a route was recorded in the same run as the
 rotations. For Pythia it is the learned attention minus the recorded
 route-removal drop on the same 150,000 queries.</li>
+<li><strong>Subspace analysis.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is an orthonormal basis of the span of the column and row spaces of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar C</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>
+dimensions for every route), the same space used by the rotation
+experiment.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+is the positive part of the symmetric part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>C</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar C</annotation></semantics></math>.
+1,609 routes in 19 models.</li>
 <li><strong>Rotation experiment.</strong> Orthogonal conjugation of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
 within the subspace of
@@ -1427,6 +1541,8 @@ interchangeable.</li>
 <h2 id="data">Data</h2>
 <ul class="data-links">
 <li>
+<a href="data/hplus-subspace-summary.json">Variance of S inside the
+space of C, and alignment of H⁺ inside it (Section 6.2)</a> ·
 <a href="data/hplus-rotation-summary.json">H⁺ rotation, per model and
 family (Section 6.3)</a>
 </li>
