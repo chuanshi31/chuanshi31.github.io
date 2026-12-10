@@ -24,20 +24,20 @@ and only 5–8% in its negative symmetric part
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>.
 Ordinary head pairs show about 25%, 25% and 50%.</li>
 <li><strong>Why.</strong> A token can only be recognised by the part of
-it that stays the same across contexts, its <em>center</em>. We estimate
-it as the average of the token’s representations over contexts. Because
-the score is bilinear, the context parts then drop out of the average
-margin in random text, and averages over just two contexts already tell
-tokens apart. When a token meets itself, the antisymmetric part of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
-scores zero. When tokens are compared in both roles, only one term
-survives, and only
+it that stays the same across contexts, its <em>center</em>. Because the
+residual stream is a sum, we estimate it, approximately, as the average
+of the token’s representations over contexts. Averages over just two
+contexts already tell tokens apart. A token can recognise itself only
+through the positive symmetric part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>:
+when a token meets itself, the antisymmetric part scores zero. To give
+the same token a higher score than other tokens, this part must read the
+directions that distinguish tokens.</li>
+<li><strong>Evidence.</strong> The matching margin is the score
+advantage of the same token over a different token. The part of this
+margin that
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-turns the differences between tokens into a higher score for the same
-token.</li>
-<li><strong>Evidence.</strong> The part of the margin read by
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
-from token differences carries 76–90% of the total margin.
+reads from token differences makes up 76–90% of it.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 can only read a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>-dimensional
@@ -320,68 +320,44 @@ makes it positive.</p>
 <p>To recognise “the same token”,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>
 must compare something that does not change with the context. We call
-this the token’s <strong>center</strong>. This section defines it, shows
-what it buys us, and states what it does not guarantee.</p>
-<p><strong>Definition.</strong> Let
+this the token’s <strong>center</strong>.</p>
+<p><strong>Intuition.</strong> The residual stream is a sum: the
+embedding, the position embedding and the outputs of every head and MLP
+are added together. A part that depends only on the token, such as its
+embedding, is present in every context, while the parts that depend on
+the context vary. Averaging a token’s representations over many contexts
+therefore keeps, to some extent, the part that carries its identity, and
+lets the context parts partly cancel.</p>
+<p><strong>An approximate estimate.</strong> We take the center
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>
+to be the average of the head’s input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
-be a head’s input at one occurrence of token
+(after LayerNorm, with the mean input at each position removed) over the
+occurrences of token
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
-after LayerNorm and after removing the mean input at that position (see
-below). We define the center as the average over contexts, and the
-deviation as what is left:</p>
-<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><mi>ε</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>μ</mi><mi>s</mi></msub><mo>=</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>y</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mspace width="0.167em"></mspace><mi>ε</mi><mo>∣</mo><mi>s</mi><mspace width="0.167em"></mspace><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
-y = \mu_s + \varepsilon,\qquad \mu_s = \mathbb E[\,y \mid s\,],\qquad \mathbb E[\,\varepsilon\mid s\,]=0 .
-</annotation></semantics></math></div></p>
-<p>This is a definition, not an assumption: every occurrence can be
-written this way. We define it directly on the normalized input
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
-which is what the head reads, so the scale division inside LayerNorm
-needs no separate treatment.</p>
-<p><strong>What the definition gives.</strong> Put
+and call the rest the deviation:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">y=\mu_s+\varepsilon</annotation></semantics></math>.
+This is an approximation of the token’s identity: the average also
+absorbs whatever the contexts contribute on average.</p>
+<p><strong>The algebra does not depend on this choice.</strong> Put
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">u=\mu_s+\varepsilon_u</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>s</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">y_s=\mu_s+\varepsilon_s</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><msub><mi>μ</mi><mi>j</mi></msub><mo>+</mo><msub><mi>ε</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">y_j=\mu_j+\varepsilon_j</annotation></semantics></math>
-into the margin. The score is bilinear, so the margin splits into
-exactly four terms:</p>
+into the margin. Because the score is bilinear,</p>
 <p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><munder><munder><mrow><msubsup><mi>μ</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">centers</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>μ</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">key deviation</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>ε</mi><mi>u</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>μ</mi><mi>s</mi></msub><mo>−</mo><msub><mi>μ</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">query deviation</mtext></munder><mo>+</mo><munder><munder><mrow><msubsup><mi>ε</mi><mi>u</mi><mi>⊤</mi></msubsup><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ε</mi><mi>s</mi></msub><mo>−</mo><msub><mi>ε</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mo accent="true">⏟</mo></munder><mtext mathvariant="normal">both</mtext></munder><mi>.</mi></mrow><annotation encoding="application/x-tex">
 m = \underbrace{\mu_s^\top C(\mu_s-\mu_j)}_{\text{centers}}
 + \underbrace{\mu_s^\top C(\varepsilon_s-\varepsilon_j)}_{\text{key deviation}}
 + \underbrace{\varepsilon_u^\top C(\mu_s-\mu_j)}_{\text{query deviation}}
 + \underbrace{\varepsilon_u^\top C(\varepsilon_s-\varepsilon_j)}_{\text{both}} .
 </annotation></semantics></math></div></p>
-<p>With the tokens fixed, the two middle terms are linear in a single
-deviation, so they average to zero over contexts. They add noise to
-single keys but do not move the mean margin. The last term averages to
-zero only if the deviations of the query and of the keys are
-uncorrelated. This holds approximately in random-token sequences, but
-not in repeated text, where the query and the correct key share their
-context. So, <strong>under this condition, the mean margin is set by the
-centers</strong>. This is a statement about the mean margin, which is a
-logit difference; attention is a nonlinear function of the logits and is
-not decided by the mean alone.</p>
-<p>The average is also the natural choice of center. It is the only
-choice of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>
-for which the one-deviation terms vanish for every
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
-and it is the vector closest, in mean squared distance, to all
-occurrences of the token.</p>
-<p><strong>Why the average is a reasonable picture of a token.</strong>
-The residual stream is a sum: the embedding, the position embedding and
-the outputs of every head and MLP are added, and none of them multiplies
-or overwrites another. A part that depends only on the token, such as
-its embedding, therefore enters the average unchanged, and parts that
-depend on the context add their own average and their own deviation.
-This makes it plausible that the average keeps the token’s identity
-rather than mixing it with the context.</p>
-<p>It does not guarantee it. The outputs of heads and MLPs can depend on
-the token and the context together, and their mean over contexts is
-absorbed into the center. The center is therefore “everything the token
-brings on average”, not “the token alone”. Removing the mean input at
-each position also assumes that position and token add separately, which
-holds only approximately. Whether the average actually identifies the
-token is an empirical question, which we test next.</p>
+<p>This identity holds for any choice of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>s</mi></msub><annotation encoding="application/x-tex">\mu_s</annotation></semantics></math>.
+The choice only decides which parts of the vectors are counted in the
+center term and which in the context terms. With the average as center,
+the two middle terms average to zero over contexts, and in random-token
+text the last term does too. So the mean margin is carried by the center
+term, which is what the next section analyses.</p>
 <figure class="wide">
 <img src="assets/fig3-centers.svg" alt="Left: a residual vector drawn as a sum of contributions. Right: occurrences of two tokens scattered around their centers, with the center difference.">
 <figcaption>
@@ -392,7 +368,7 @@ centers. Averaging cancels the scatter and leaves the centers.
 Schematic.
 </figcaption>
 </figure>
-<p><strong>A test: the average identifies the token.</strong> If the
+<p><strong>A test: the center distinguishes tokens.</strong> If the
 center carries the token’s identity, an average over a few contexts
 should be enough to tell tokens apart. We take 512 tokens and place each
 one into random-token sequences, twice at early positions and twice at
@@ -417,8 +393,7 @@ chance. The same token in other contexts has a cosine of 0.82–0.99 with
 itself; the most similar other token reaches only 0.26–0.41. The test
 also works across adjacent layers, with the query at one layer and the
 reference at the layer below. This supports comparing the Writer’s and
-the Reader’s inputs through one set of centers. These results support
-the picture above but do not establish it in general: the test uses
+the Reader’s inputs through one set of centers. The test uses
 random-token contexts and a sample of 512 tokens.</p>
 </section>
 <section id="why">
@@ -613,9 +588,11 @@ at each Writer’s input (Appendix A explains how to remove the context
 from the centers), and test three predictions.</p>
 <h3 id="the-difference-term-carries-the-margin">6.1 The difference term
 carries the margin</h3>
-<p>We measure the total margin with the actual token representations, so
-it also contains the midpoint and context terms. In trained
-Writer–Reader pairs, the difference term read by
+<p>The total margin is the score advantage of the correct key, whose
+preceding token is the same as the query token, over another key, whose
+preceding token is different (Section 3). We measure it with the actual
+token representations, so it also contains the midpoint and context
+terms. In trained Writer–Reader pairs, the difference term read by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
 alone,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle</annotation></semantics></math>,
