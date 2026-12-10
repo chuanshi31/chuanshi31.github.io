@@ -1,0 +1,20 @@
+iv_olmo_T512.json 12 heads
+  noA         d_prev mean +0.003 (range -0.00..+0.02)  d_far mean -0.005 (range -0.02..+0.00)
+  noB         d_prev mean -0.118 (range -0.39..-0.01)  d_far mean +0.164 (range +0.01..+0.42)
+  noAB        d_prev mean -0.109 (range -0.36..-0.01)  d_far mean +0.153 (range +0.01..+0.40)
+  zeroSlowQK  d_prev mean -0.060 (range -0.16..+0.07)  d_far mean +0.089 (range -0.08..+0.26)
+  base prev 0.655 far 0.194
+iv_pythia_T512.json 7 heads
+  noA         d_prev mean +0.004 (range -0.00..+0.03)  d_far mean -0.006 (range -0.04..+0.00)
+  noB         d_prev mean -0.167 (range -0.45..-0.04)  d_far mean +0.255 (range +0.07..+0.62)
+  noAB        d_prev mean -0.160 (range -0.44..-0.05)  d_far mean +0.246 (range +0.06..+0.61)
+  zeroSlowQK  d_prev mean -0.050 (range -0.11..+0.08)  d_far mean +0.080 (range -0.12..+0.16)
+  base prev 0.617 far 0.096
+iv_qwen2_T512.json 19 heads
+  noA         d_prev mean -0.005 (range -0.03..+0.00)  d_far mean +0.008 (range -0.00..+0.05)
+  noB         d_prev mean -0.064 (range -0.15..-0.01)  d_far mean +0.098 (range +0.01..+0.19)
+  noAB        d_prev mean -0.071 (range -0.16..-0.01)  d_far mean +0.108 (range +0.02..+0.19)
+  zeroSlowQK  d_prev mean +0.089 (range -0.05..+0.32)  d_far mean -0.160 (range -0.44..+0.10)
+  base prev 0.490 far 0.257
+
+iv.py <arch> <path> <T> <N>: random non-repeated tokens, T=512. For each writer (prev>0.3), head-local logit intervention (no downstream propagation):

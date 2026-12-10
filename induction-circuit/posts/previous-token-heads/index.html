@@ -1,0 +1,1029 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="How previous-token heads read position: a tangent ramp, an H+ window and H- self-exclusion in GPT-2, and pointer, window and ramp planes in RoPE models."><meta name="theme-color" content="#ffffff"><title>Looking One Step Back: How Previous-Token Heads Read Position | Shaoxiang Wu</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="./post.css"></head><body><a class="skip-link" href="#main">Skip to main content</a><main id="main" class="pt-shell">
+<nav class="pt-nav"><a href="/">Shaoxiang Wu</a> / <a href="/induction-circuit/">Induction-Circuit Initialization</a></nav>
+<header class="pt-title"><p class="pt-kicker">Research post</p><h1>Looking One Step Back: How Previous-Token Heads Read Position</h1><p class="pt-dek">The same three-part plan, built from a learned helix in GPT-2 and from rotating planes in RoPE models.</p></header>
+<div class="pt-byline"><div><h3>Author</h3><p>Shaoxiang Wu</p></div><div><h3>Published</h3><p><time datetime="2026-12-10">10 December 2026</time></p></div><div><h3>Models</h3><p>GPT-2 Small · Pythia-160M · OLMo-150M · Qwen2.5-0.5B</p></div></div>
+<nav class="pt-contents" aria-label="Contents"><a href="#intro">1. Previous-token heads</a><a href="#ape">2. Learned absolute positions</a><a href="#rope">3. Rotary positions</a><a href="#compare">4. One plan</a><a href="#methods">Methods</a><a href="#data">Data</a><a href="#references">References</a></nav>
+<article class="pt-body">
+<div class="epigraph">
+<p class="zh">
+夫物芸芸，各复归其根。……复命曰常，知常曰明。
+</p>
+<p class="en">
+All things flourish in profusion, and each returns to its root. …
+Returning to one’s nature is called the constant; knowing the constant
+is called insight.
+</p>
+<p class="src">
+— <em>Daodejing</em>, chapter 16 (our translation)
+</p>
+</div>
+<div class="summary">
+<p><strong>Summary.</strong> A previous-token head attends almost only
+to the token one step back. We look at how such heads are built from
+weights in two settings.</p>
+<ul>
+<li><strong>Learned absolute positions (GPT-2).</strong> The head reads
+the position helix <em>along its tangent</em>. In the near range this
+turns the score into a straight ramp that orders
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>
+above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t-3</annotation></semantics></math>,
+and so on. The ramp comes from the antisymmetric part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>Q</mi></msub><msubsup><mi>W</mi><mi>K</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">W_QW_K^\top</annotation></semantics></math>.
+The ramp has two flaws: it rises again far away, and it still slightly
+prefers the token itself. The positive symmetric part
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+acts as a window that removes the far peak. The negative symmetric part
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+removes the token itself by rewarding content that differs. When the
+token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+is the same as the token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+this last step fails and attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+falls from 0.48 to 0.10 (L2H2) and from 0.99 to 0.20 (L4H11).</li>
+<li><strong>Rotary positions (Pythia, OLMo, Qwen2.5).</strong> Each
+rotary plane scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mi>Δ</mi><mo>−</mo><mi>φ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">c\cos(\theta\Delta-\varphi)</annotation></semantics></math>.
+The head reads a <em>constant</em> carrier from the residual stream so
+that
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>
+is the same for every token. Fast planes set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\varphi=\theta</annotation></semantics></math>
+and become a pointer at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta=1</annotation></semantics></math>.
+Middle planes set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varphi\approx 0</annotation></semantics></math>
+and become a window. Slow planes set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>≈</mo><mo>±</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\varphi\approx\pm 90^\circ</annotation></semantics></math>
+and become a ramp. Fast planes supply 89–111% of the margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over the token itself and 92–102% of its margin over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.
+Middle and slow planes mainly push far tokens down.</li>
+</ul>
+</div>
+<section id="intro">
+<h2 id="what-a-previous-token-head-does">1. What a previous-token head
+does</h2>
+<p>A <em>previous-token head</em> is an attention head with a fixed job:
+at every position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+it puts nearly all of its attention on position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>.
+It does not care much what the tokens are. It cares where they are.</p>
+<figure class="wide">
+<img src="assets/fig1-previous-token.svg" alt="Six tokens, each with an arrow to the token before it, and a schematic attention matrix with a band just below the diagonal.">
+<figcaption>
+<strong>Figure 1.</strong> A previous-token head. Left: every position
+looks one step back. Right: in the attention matrix this is a bright
+band one step below the diagonal (schematic).
+</figcaption>
+</figure>
+<p>These heads are small, but they matter. In an induction circuit, a
+previous-token head (the <em>writer</em>) copies information about token
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+into the next position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.
+A later <em>induction head</em> (the <em>reader</em>) can then find “the
+token that came after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>”
+by matching on that copied information <span class="citation"
+data-cites="elhage2021 olsson2022">(<a href="#ref-elhage2021"
+role="doc-biblioref">Elhage et al. 2021</a>; <a href="#ref-olsson2022"
+role="doc-biblioref">Olsson et al. 2022</a>)</span>. The writer is the
+first half of in-context copying.</p>
+<p>To attend to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>,
+the head has to know where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+is. That information comes only from the position encoding. Language
+models use two main kinds:</p>
+<ul>
+<li><strong>Absolute position embeddings (APE).</strong> Each position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+has its own learned vector, which is added to the token embedding before
+the first layer. GPT-2 works this way. The model must learn the geometry
+of these vectors.</li>
+<li><strong>Rotary position embeddings (RoPE).</strong> Nothing is added
+to the residual stream. Instead, inside every head, the query and key
+are rotated by an angle that grows with position <span class="citation"
+data-cites="su2021">(<a href="#ref-su2021" role="doc-biblioref">Su et
+al. 2024</a>)</span>. Pythia, OLMo and Qwen work this way.</li>
+</ul>
+<p>This post asks a concrete question: <strong>with each kind of
+position encoding, which parts of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mi>Q</mi></msub><msubsup><mi>W</mi><mi>K</mi><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">W_QW_K^\top</annotation></semantics></math>
+make the head look exactly one step back?</strong></p>
+<p>Throughout, we write the score of query position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+on key position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mi>t</mi><mi>⊤</mi></msubsup><mi>M</mi><msub><mi>x</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">x_t^\top M x_s</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msub><mi>W</mi><mi>Q</mi></msub><msubsup><mi>W</mi><mi>K</mi><mi>⊤</mi></msubsup><mi>/</mi><msqrt><msub><mi>d</mi><mi>h</mi></msub></msqrt></mrow><annotation encoding="application/x-tex">M=W_QW_K^\top/\sqrt{d_h}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mi>t</mi><mo>−</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">\Delta = t-s</annotation></semantics></math>.
+Following our <a href="../symmetric-k-composition/">earlier post</a>, we
+split
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+into three parts:</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><msup><mi>H</mi><mo>+</mo></msup><mo>+</mo><msup><mi>H</mi><mo>−</mo></msup><mo>+</mo><mi>A</mi><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>H</mi><mo>+</mo></msup><mo>+</mo><msup><mi>H</mi><mo>−</mo></msup><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>+</mo><msup><mi>M</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>A</mi><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mi>M</mi><mo>−</mo><msup><mi>M</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+M = H^+ + H^- + A,\qquad
+H^+ + H^- = \tfrac12\left(M+M^\top\right),\qquad
+A = \tfrac12\left(M-M^\top\right).
+</annotation></semantics></math></div></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+keeps the positive eigenvalues of the symmetric part and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+keeps the negative ones.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+is the antisymmetric part. A <em>margin</em> is the score of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+minus the score of a competitor (the token itself,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>,
+or far tokens).</p>
+</section>
+<section id="ape">
+<h2 id="learned-absolute-positions-gpt-2">2. Learned absolute positions
+(GPT-2)</h2>
+<p>Most of the story for GPT-2 was first told by Adam Yedidia <span
+class="citation" data-cites="yedidia2023helix yedidia2023prev">(<a
+href="#ref-yedidia2023helix" role="doc-biblioref">Yedidia 2023a</a>, <a
+href="#ref-yedidia2023prev" role="doc-biblioref">2023b</a>)</span>. He
+showed that GPT-2’s position embeddings form a helix, that
+previous-token heads read this helix along a tangent, and that they
+suppress tokens equal to themselves. We build on his account. We write
+the tangent reading as part of the matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+point out the far peak it creates, and measure how much each part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+contributes.</p>
+<h3 id="the-material-a-helix">2.1 The material: a helix</h3>
+<p>GPT-2 Small learns 1,024 position vectors. Seen through PCA, they lie
+on a helix (Figure 2). Three directions carry 90% of the energy. The
+first two form a circle with a period of about 546 positions. The third
+is a slow “height” that changes in one direction across the context.</p>
+<figure class="wide">
+<img src="assets/fig2-gpt2-helix.svg" alt="3D helix of GPT-2 Small position embeddings, with a bar chart of PCA energy shares: 33%, 32%, 25%.">
+<figcaption>
+<strong>Figure 2.</strong> GPT-2 Small position embeddings
+(<code>wpe</code>) projected on their top three principal components.
+The first and last positions are left out because they sit off the
+curve. Right: share of energy in each component.
+</figcaption>
+</figure>
+<p>This helix is the material that every writer works with. The question
+is how a single matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+turns it into “look one step back”.</p>
+<h3 id="ordering-the-near-range-read-along-the-tangent">2.2 Ordering the
+near range: read along the tangent</h3>
+<p>Take the circle alone and give it radius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>.
+Position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+sits at</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>r</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mo>cos</mo><mi>ω</mi><mi>t</mi></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mo>sin</mo><mi>ω</mi><mi>t</mi></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mi>ω</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mi>P</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_t = r\begin{pmatrix}\cos\omega t\\ \sin\omega t\end{pmatrix},\qquad \omega=\frac{2\pi}{P}.
+</annotation></semantics></math></div></p>
+<p><strong>The plain reading.</strong> If the head simply compares two
+positions,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+is the identity on this plane. The score is</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mi>t</mi><mi>⊤</mi></msubsup><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mi>k</mi></mrow></msub><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mo>cos</mo><mi>ω</mi><mi>t</mi><mo>cos</mo><mi>ω</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>sin</mo><mi>ω</mi><mi>t</mi><mo>sin</mo><mi>ω</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>−</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_t^\top x_{t-k}= r^2\big(\cos\omega t\cos\omega(t-k)+\sin\omega t\sin\omega(t-k)\big)=r^2\cos(\omega k).
+</annotation></semantics></math></div></p>
+<p>This depends only on the distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+which is good. But it peaks at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>.
+A head built like this attends to itself.</p>
+<p><strong>The tangent reading.</strong> Now rotate the query by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>
+before comparing. This rotation is the matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd><mtd columnalign="center" style="text-align: center"><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>0</mn></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mi>⊤</mi></msup><mo>=</mo><mo>−</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">J^\top=-J</annotation></semantics></math>:
+it is <strong>antisymmetric</strong>, so it lives in the part
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+The rotated query
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">Jx_t</annotation></semantics></math>
+points along the tangent of the circle at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+in the direction the helix moves. The score becomes</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>⊤</mi></msup><msub><mi>x</mi><mrow><mi>t</mi><mo>−</mo><mi>k</mi></mrow></msub><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo>+</mo><msup><mn>90</mn><mo>∘</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>−</mo><mspace width="0.167em"></mspace><msup><mi>r</mi><mn>2</mn></msup><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(Jx_t)^\top x_{t-k} = r^2\cos(\omega k+90^\circ) = -\,r^2\sin(\omega k).
+</annotation></semantics></math></div></p>
+<p>Geometrically, each earlier position is projected onto the tangent
+line at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+(Figure 3A). The further back a position is, the further back its shadow
+lands. For small
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>ω</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">\sin(\omega k)\approx\omega k</annotation></semantics></math>,
+so the score falls in a <strong>straight ramp</strong>: about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>r</mi><mn>2</mn></msup><mi>ω</mi></mrow><annotation encoding="application/x-tex">r^2\omega</annotation></semantics></math>
+per step. Now
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+beats
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>,
+which beats
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">t-3</annotation></semantics></math>.</p>
+<figure class="wide">
+<img src="assets/fig3-tangent.svg" alt="A circle with a radial arrow to position t and a tangent arrow; earlier positions are projected onto the tangent. Right: cosine and minus-sine score curves against distance.">
+<figcaption>
+<strong>Figure 3.</strong> (A) The radial vector
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math>
+and the tangent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">Jx_t</annotation></semantics></math>.
+Earlier positions, read along the tangent, land further back in order.
+(B) The plain reading gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\cos(\omega k)</annotation></semantics></math>,
+which peaks at the token itself. The tangent reading gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-\sin(\omega k)</annotation></semantics></math>:
+a clean ramp up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>P</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">k=P/4</annotation></semantics></math>,
+followed by a false peak at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn><mi>P</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">k=3P/4</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>We can check this in GPT-2. Figure 4 shows the positional part of the
+score for L4H11, the sharpest previous-token head in GPT-2 Small. We
+feed the head the average layer input at each position and split
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+into its three parts. In the near range, the antisymmetric part
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+gives an almost perfectly straight ramp of about 2.5 logits per step.
+The full positional score falls by about 3 logits per step.</p>
+<figure class="wide">
+<img src="assets/fig4-l4h11-profile.svg" alt="Positional score of L4H11 against distance, split into ramp, H+, H- and total.">
+<figcaption>
+<strong>Figure 4.</strong> Positional score of GPT-2 Small L4H11,
+relative to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>,
+split into the parts of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+Inputs are layer-4 inputs averaged over 8 random-token sequences at each
+position; scores are averaged over query positions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">t\ge 600</annotation></semantics></math>.
+(A) Up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>600</mn></mrow><annotation encoding="application/x-tex">k=600</annotation></semantics></math>.
+(B) Near range.
+</figcaption>
+</figure>
+<p>The ramp swings by about 200 logits over a quarter period. A slow
+circle moves only a little per step, so the head must make the ramp very
+steep to separate neighbours.</p>
+<p><strong>Two flaws.</strong> The ramp alone is not enough.</p>
+<ol type="1">
+<li><strong>A false peak far away.</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>ω</mi><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">-\sin(\omega k)</annotation></semantics></math>
+only falls until
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>P</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">k=P/4</annotation></semantics></math>.
+After that the circle turns back, and the ramp climbs again to a maximum
+near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn><mi>P</mi><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">k=3P/4</annotation></semantics></math>.
+In L4H11, the ramp at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≈</mo><mn>430</mn></mrow><annotation encoding="application/x-tex">k\approx 430</annotation></semantics></math>
+is 15.6 logits <em>above</em> its value at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+(Figure 4A).</li>
+<li><strong>The token itself still wins.</strong> The ramp is zero at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math>
+and negative at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math>.
+In L4H11, the positional ramp prefers the token itself over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+by 1.5 logits (Figure 4B).</li>
+</ol>
+<p>The next two parts of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+fix these flaws.</p>
+<h3 id="pushing-far-tokens-down-h-as-a-window">2.3 Pushing far tokens
+down:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+as a window</h3>
+<p>For any symmetric matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>,
+the score splits as</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mi>t</mi><mi>⊤</mi></msubsup><mi>H</mi><msub><mi>x</mi><mi>s</mi></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"></mspace><msubsup><mi>x</mi><mi>t</mi><mi>⊤</mi></msubsup><mi>H</mi><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"></mspace><msubsup><mi>x</mi><mi>s</mi><mi>⊤</mi></msubsup><mi>H</mi><msub><mi>x</mi><mi>s</mi></msub><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mspace width="0.167em"></mspace><msup><mi>d</mi><mi>⊤</mi></msup><mi>H</mi><mi>d</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>=</mo><msub><mi>x</mi><mi>t</mi></msub><mo>−</mo><msub><mi>x</mi><mi>s</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_t^\top H x_s=\tfrac12\,x_t^\top H x_t+\tfrac12\,x_s^\top H x_s-\tfrac12\,d^\top H d,\qquad d=x_t-x_s.
+</annotation></semantics></math></div></p>
+<p>The first term is the same for every key, so it does not change where
+the head attends. On a circle the second term is nearly constant too,
+because all positions have the same length. What remains is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>d</mi><mi>⊤</mi></msup><mi>H</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">-\tfrac12 d^\top H d</annotation></semantics></math>:
+<strong>a penalty on the difference between the two
+positions.</strong></p>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+this penalty is never negative. It is small when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>s</mi></msub><annotation encoding="application/x-tex">x_s</annotation></semantics></math>
+are close in the directions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+reads, and large when they are far apart. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+reads the slow position directions (the main circle and the height),
+neighbours barely differ and are barely penalised, while distant
+positions differ a lot and are pushed down.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+then acts as a <strong>window</strong>: flat near the query, falling
+with distance.</p>
+<p>This is what L4H11 does. Its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+part costs
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>
+only 0.6 logits relative to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>,
+but costs the false peak around
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">k=384</annotation></semantics></math>
+about 145 logits (Figure 4A, blue). After
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>,
+the total score at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>384</mn></mrow><annotation encoding="application/x-tex">k=384</annotation></semantics></math>
+is 46 logits <em>below</em>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>,
+not above it. Across GPT-2 Small writers, the far-pushing effect of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+(net of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>)
+comes from the main circle (9.4 logits) and the slow height direction
+(6.1 logits), compared with 1.7 logits in total for ordinary heads.<a
+href="#fn1" class="footnote-ref" id="fnref1"
+role="doc-noteref"><sup>1</sup></a></p>
+<h3 id="removing-the-token-itself-h--rewards-difference">2.4 Removing
+the token itself:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+rewards difference</h3>
+<p>For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+the sign flips:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>d</mi><mi>⊤</mi></msup><msup><mi>H</mi><mo>−</mo></msup><mi>d</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">-\tfrac12 d^\top H^- d\ge 0</annotation></semantics></math>.
+It is a <strong>reward for difference</strong>. If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+reads token-content directions, then the reward is zero for the token
+itself
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>)
+and positive for a neighbour with different content. The token itself
+loses.</p>
+<p>This gives a clear prediction. If the token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+is the <em>same</em> token as at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the two contents no longer differ, the reward disappears, and the head
+should lose its grip on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>.
+Yedidia already noted that these heads struggle on repeated tokens <span
+class="citation" data-cites="yedidia2023prev">(<a
+href="#ref-yedidia2023prev" role="doc-biblioref">Yedidia
+2023b</a>)</span>. We test it directly. In random-token sequences, we
+copy the token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+into position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+at every eighth position, and compare against the unchanged sequence at
+the same positions.</p>
+<figure class="wide">
+<img src="assets/fig5-repeat-token.svg" alt="Dumbbell charts: attention to t-1 and the H- margin drop sharply when token t equals token t-1, for all nine GPT-2 Small writers.">
+<figcaption>
+<strong>Figure 5.</strong> GPT-2 Small writers (attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+above 0.3) when the token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+differs from or equals the token at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>.
+(A) Attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>.
+(B) The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+part of the margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over the token itself. Four random-token sequences of length 1,024; 116
+edited positions per sequence.
+</figcaption>
+</figure>
+<p>The prediction holds for all nine writers. The
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+margin over the token itself collapses from 1.7–3.2 logits to about zero
+(12.5 to 1.4 for L4H11), and attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+drops from 0.30–0.52 to 0.08–0.17 (0.99 to 0.20 for L4H11).</p>
+<h3 id="putting-the-three-parts-together">2.5 Putting the three parts
+together</h3>
+<p>Figure 6 splits each margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+into the three parts of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+using real layer inputs.</p>
+<figure class="wide">
+<img src="assets/fig6-three-parts.svg" alt="Bar charts of ramp, H+ and H- contributions to the margins of t-1 over self, over t-2, and over far tokens.">
+<figcaption>
+<strong>Figure 6.</strong> Contribution of each part of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>
+to the margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over the token itself, over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>,
+and over far tokens (8 or more steps back). Light bars: mean of the
+eight ordinary writers in layers 2–3. Dark bars: L4H11. Inputs are real
+layer inputs from four random-token sequences; query positions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>≥</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">t\ge 100</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>Each part has its own job:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over…</th>
+<th style="text-align: left;">Done mainly by</th>
+<th style="text-align: right;">8 ordinary writers (ramp /
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+/
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">the token itself</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math></td>
+<td style="text-align: right;">−0.6 / −0.7 / <strong>+2.4</strong></td>
+</tr>
+<tr class="even">
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math></td>
+<td style="text-align: left;">the ramp
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></td>
+<td style="text-align: right;"><strong>+0.8</strong> / +0.1 / 0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">far tokens</td>
+<td style="text-align: left;">the ramp and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math></td>
+<td style="text-align: right;"><strong>+30</strong> /
+<strong>+32</strong> / −14</td>
+</tr>
+</tbody>
+</table>
+<p>In ordinary writers, the ramp and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+both slightly favour the token itself, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+more than cancels them. The ramp alone orders
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+ahead of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.
+Against far tokens, the ramp and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+work together, and they must also beat
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>,
+which favours distant tokens because they differ more.</p>
+<p>L4H11 follows the same plan with much larger numbers. One difference
+stands out: its
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+adds 4.1 logits to the margin over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.
+Yedidia describes L4H11 as an aggregator of signals written by earlier
+previous-token heads <span class="citation"
+data-cites="yedidia2023prev">(<a href="#ref-yedidia2023prev"
+role="doc-biblioref">Yedidia 2023b</a>)</span>. If earlier heads have
+already copied features of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+into position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+a symmetric part can recognise
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+by comparing the two. Our split is consistent with this reading, but we
+have not tested it directly.</p>
+</section>
+<section id="rope">
+<h2 id="rotary-positions">3. Rotary positions</h2>
+<p>With RoPE the position code is not in the residual stream at all. It
+is applied inside each head, to the query and key, after
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">W_Q</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>K</mi></msub><annotation encoding="application/x-tex">W_K</annotation></semantics></math>.
+The head cannot learn the geometry of positions. It can only choose what
+to put into each rotating plane.</p>
+<h3 id="one-plane-at-a-time">3.1 One plane at a time</h3>
+<p>RoPE splits the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>h</mi></msub><annotation encoding="application/x-tex">d_h</annotation></semantics></math>
+query and key coordinates into pairs. Each pair is a plane
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+with its own frequency
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math>.
+The frequencies form a geometric series, from about 1 radian per token
+down to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>
+radians per token or less.</p>
+<p>Look at one plane. Before rotation, let the query and key in this
+plane be two 2D vectors:</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>w</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>1</mn></mrow><mi>⊤</mi></msubsup><msub><mi>x</mi><mi>t</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>w</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>2</mn></mrow><mi>⊤</mi></msubsup><msub><mi>x</mi><mi>t</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>w</mi><mrow><mi>K</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>1</mn></mrow><mi>⊤</mi></msubsup><msub><mi>x</mi><mi>s</mi></msub></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><msubsup><mi>w</mi><mrow><mi>K</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>2</mn></mrow><mi>⊤</mi></msubsup><msub><mi>x</mi><mi>s</mi></msub></mtd></mtr></mtable><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q_i = \begin{pmatrix} w_{Q,i,1}^\top x_t\\ w_{Q,i,2}^\top x_t\end{pmatrix},\qquad
+k_i = \begin{pmatrix} w_{K,i,1}^\top x_s\\ w_{K,i,2}^\top x_s\end{pmatrix}.
+</annotation></semantics></math></div></p>
+<p>Here
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">w_{Q,i,1}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi><mo>,</mo><mn>2</mn></mrow></msub><annotation encoding="application/x-tex">w_{Q,i,2}</annotation></semantics></math>
+are the two rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">W_Q</annotation></semantics></math>
+that write plane
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>t</mi></msub><annotation encoding="application/x-tex">x_t</annotation></semantics></math>
+is the residual stream input at position
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>.
+Write each vector by its length and angle:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math>
+has length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|q_i|</annotation></semantics></math>
+and angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>q</mi></msub><annotation encoding="application/x-tex">\alpha_q</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>i</mi></msub><annotation encoding="application/x-tex">k_i</annotation></semantics></math>
+has length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>k</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|k_i|</annotation></semantics></math>
+and angle
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mi>k</mi></msub><annotation encoding="application/x-tex">\alpha_k</annotation></semantics></math>.</p>
+<p>RoPE turns the query by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mi>t</mi></mrow><annotation encoding="application/x-tex">\theta_i t</annotation></semantics></math>
+and the key by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mi>s</mi></mrow><annotation encoding="application/x-tex">\theta_i s</annotation></semantics></math>.
+Their angles become
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>q</mi></msub><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>t</mi></mrow><annotation encoding="application/x-tex">\alpha_q+\theta_i t</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>α</mi><mi>k</mi></msub><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>s</mi></mrow><annotation encoding="application/x-tex">\alpha_k+\theta_i s</annotation></semantics></math>.
+The dot product of two 2D vectors is the product of their lengths times
+the cosine of the angle between them, so</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mtext mathvariant="normal">score</mtext><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo>,</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>k</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>cos</mo><mspace width="-0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>q</mi></msub><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>α</mi><mi>k</mi></msub><mo>+</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>k</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo>−</mo><msub><mi>φ</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>φ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>α</mi><mi>k</mi></msub><mo>−</mo><msub><mi>α</mi><mi>q</mi></msub><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\text{score}_i(t,s)&amp;=|q_i|\,|k_i|\cos\!\big((\alpha_q+\theta_i t)-(\alpha_k+\theta_i s)\big)\\
+&amp;=|q_i|\,|k_i|\cos(\theta_i\Delta-\varphi_i),\qquad \varphi_i=\alpha_k-\alpha_q .
+\end{aligned}
+</annotation></semantics></math></div></p>
+<p>The whole score is the sum over planes. Two things decide each
+plane’s curve:</p>
+<ul>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>θ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\theta_i</annotation></semantics></math></strong>,
+fixed by the architecture, sets how fast the curve changes with
+distance.</li>
+<li><strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varphi_i</annotation></semantics></math></strong>,
+the <em>built-in angle</em> between query and key before rotation, sets
+where the curve peaks. It comes from the rows of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>Q</mi></msub><annotation encoding="application/x-tex">W_Q</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>K</mi></msub><annotation encoding="application/x-tex">W_K</annotation></semantics></math>
+for that plane, and from the input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.</li>
+</ul>
+<p>Expanding the cosine gives the equivalent form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>B</mi><mi>i</mi></msub><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">A_i\cos(\theta_i\Delta)+B_i\sin(\theta_i\Delta)</annotation></semantics></math>,
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>k</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>cos</mo><msub><mi>φ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">A_i=|q_i||k_i|\cos\varphi_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>k</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>sin</mo><msub><mi>φ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">B_i=|q_i||k_i|\sin\varphi_i</annotation></semantics></math>.</p>
+<h3 id="a-constant-carrier-keeps-the-angle-fixed">3.2 A constant carrier
+keeps the angle fixed</h3>
+<p>There is a catch.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varphi_i</annotation></semantics></math>
+depends on the input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+If the query and key in a plane change from token to token, then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varphi_i</annotation></semantics></math>
+changes too, and the peak moves around. A head whose peak depends on the
+token cannot be a reliable previous-token head.</p>
+<p>The fix is to read something that does not change. Write each input
+as a shared part plus a token-specific part,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">x = \mu + \delta</annotation></semantics></math>.
+Then</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><msub><mi>W</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mi>μ</mi><mo>+</mo><msub><mi>W</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mi>δ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>k</mi><mi>i</mi></msub><mo>=</mo><msub><mi>W</mi><mrow><mi>K</mi><mo>,</mo><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mi>μ</mi><mo>+</mo><msub><mi>W</mi><mrow><mi>K</mi><mo>,</mo><mi>i</mi></mrow></msub><mspace width="0.167em"></mspace><mi>δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q_i = W_{Q,i}\,\mu + W_{Q,i}\,\delta,\qquad k_i = W_{K,i}\,\mu + W_{K,i}\,\delta .
+</annotation></semantics></math></div></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi>Q</mi><mo>,</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">W_{Q,i}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mrow><mi>K</mi><mo>,</mo><mi>i</mi></mrow></msub><annotation encoding="application/x-tex">W_{K,i}</annotation></semantics></math>
+mostly read the shared direction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+(and any bias), then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>i</mi></msub><annotation encoding="application/x-tex">k_i</annotation></semantics></math>
+are nearly the same vectors for every token. We call this shared part
+the <strong>carrier</strong>. With a carrier,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varphi_i</annotation></semantics></math>
+is the same for all inputs, and only the rotation changes with position.
+Cheng et al. make a related observation for slash-pattern heads: token
+representations lie near a cone, so queries and keys are nearly
+identical across tokens and RoPE controls how scores vary <span
+class="citation" data-cites="cheng2026slash">(<a
+href="#ref-cheng2026slash" role="doc-biblioref">Cheng et al.
+2026</a>)</span>.</p>
+<p>The carrier explains almost all of the writer’s behaviour. For each
+writer we average its queries and keys over tokens and recompute the
+margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over the token itself. For the sharpest writers this carrier-only margin
+almost equals the full margin: 30.3 vs 30.3 logits for Pythia-160M L3H0,
+51.6 vs 53.5 for OLMo-150M L3H3, and 36.3 vs 35.2 for Qwen2.5-0.5B
+L8H7.</p>
+<p>With the angle fixed, the head shapes each plane by choosing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>φ</mi><mi>i</mi></msub><annotation encoding="application/x-tex">\varphi_i</annotation></semantics></math>.
+There are three useful choices.</p>
+<h3 id="fast-planes-a-pointer-at-t-1">3.3 Fast planes: a pointer at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math></h3>
+<p>Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\varphi_i=\theta_i</annotation></semantics></math>.
+Then</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">score</mtext><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>cos</mo><mspace width="-0.167em"></mspace><mo minsize="1.2" maxsize="1.2" stretchy="false" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo minsize="1.2" maxsize="1.2" stretchy="false" form="postfix">)</mo><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\text{score}_i = c_i\cos\!\big(\theta_i(\Delta-1)\big),
+</annotation></semantics></math></div></p>
+<p>which peaks exactly at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta=1</annotation></semantics></math>.
+Figure 7 shows why. Before rotation, the key carrier is ahead of the
+query carrier by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
+The key at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+has been turned by one step less than the query, which cancels the gap
+exactly. The key at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+has been turned by the same amount as the query, so the gap remains.</p>
+<figure class="wide">
+<img src="assets/fig7-rope-plane.svg" alt="Three panels: carriers before rotation with angle phi; query at t aligned with key at t-1; query and key at t off by theta.">
+<figcaption>
+<strong>Figure 7.</strong> A fast plane with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\varphi=\theta</annotation></semantics></math>.
+(A) The built-in angle between the query and key carriers. (B) The key
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+lines up with the query. (C) The key at the query’s own position is off
+by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>θ</mi><annotation encoding="application/x-tex">\theta</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>This only works in <strong>fast</strong> planes. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\theta\approx 1</annotation></semantics></math>,
+the token itself scores
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mn>1</mn><mo>≈</mo><mn>0.54</mn></mrow><annotation encoding="application/x-tex">\cos 1\approx 0.54</annotation></semantics></math>
+of the peak, so it clearly loses. With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">\theta=0.01</annotation></semantics></math>
+it would score
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mn>0.01</mn><mo>≈</mo><mn>0.99995</mn></mrow><annotation encoding="application/x-tex">\cos 0.01\approx 0.99995</annotation></semantics></math>,
+which is the same as the peak.</p>
+<p>One fast plane repeats its peak every period. Several fast planes
+with different periods agree only at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta=1</annotation></semantics></math>;
+elsewhere their peaks fall at different places and partly cancel (Figure
+8A). Barbero et al. describe this construction, in which identical keys
+and a rotated query use RoPE’s highest frequencies to produce
+off-diagonal positional attention <span class="citation"
+data-cites="barbero2025">(<a href="#ref-barbero2025"
+role="doc-biblioref">Barbero et al. 2025</a>)</span>.</p>
+<p>Real writers use exactly this setting. For every fast plane
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\theta_i&gt;0.3</annotation></semantics></math>)
+of every writer, we compute the peak offset
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Δ</mi><mo>*</mo></msup><mo>=</mo><msub><mi>φ</mi><mi>i</mi></msub><mi>/</mi><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\Delta^*=\varphi_i/\theta_i</annotation></semantics></math>
+from the carrier. Weighted by plane strength, the median is 0.97 in
+Pythia-160M, 1.03 in OLMo-150M and 0.94 in Qwen2.5-0.5B (Figure 9A).</p>
+<h3 id="middle-planes-a-window">3.4 Middle planes: a window</h3>
+<p>Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varphi_i\approx0</annotation></semantics></math>.
+Then
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">score</mtext><mi>i</mi></msub><mo>=</mo><msub><mi>c</mi><mi>i</mi></msub><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\text{score}_i=c_i\cos(\theta_i\Delta)</annotation></semantics></math>.
+In a plane whose period is a few hundred tokens, this is flat for nearby
+keys and falls off with distance (Figure 8B). It does not choose between
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.
+It tells the head to ignore keys far away, much like
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+in GPT-2.</p>
+<h3 id="slow-planes-a-ramp">3.5 Slow planes: a ramp</h3>
+<p>Set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>≈</mo><mo>±</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\varphi_i\approx\pm90^\circ</annotation></semantics></math>,
+with the sign chosen so that nearby keys score higher. Then</p>
+<p><div class="math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mtext mathvariant="normal">score</mtext><mi>i</mi></msub><mo>=</mo><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mi>θ</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><mi>Δ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\text{score}_i = -c_i\sin(\theta_i\Delta)\approx -c_i\,\theta_i\,\Delta .
+</annotation></semantics></math></div></p>
+<p>This is the tangent reading from GPT-2 again, with two differences.
+First, a slow plane turns by less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>
+over the whole context (for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi><mo>=</mo><mn>0.001</mn></mrow><annotation encoding="application/x-tex">\theta=0.001</annotation></semantics></math>,
+about one radian over 1,024 tokens), so the ramp falls all the way and
+there is no false peak (Figure 8C). Second, the rotation is exact.
+Nothing else in the residual stream can blur it.</p>
+<figure class="wide">
+<img src="assets/fig8-plane-roles.svg" alt="Three panels: fast-plane pointer peaking at distance 1; middle-plane cosine window; slow-plane sine ramp.">
+<figcaption>
+<strong>Figure 8.</strong> Three choices of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>φ</mi><annotation encoding="application/x-tex">\varphi</annotation></semantics></math>.
+(A) Six fast planes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>=</mo><msup><mn>10000</mn><mrow><mo>−</mo><mi>i</mi><mi>/</mi><mn>32</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\theta_i=10000^{-i/32}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">i=0,\dots,5</annotation></semantics></math>)
+with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>φ</mi><mi>i</mi></msub><mo>=</mo><msub><mi>θ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\varphi_i=\theta_i</annotation></semantics></math>:
+thin lines are single planes and the thick line is their average. (B) A
+middle plane with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varphi=0</annotation></semantics></math>.
+(C) A slow plane with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mo>−</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\varphi=-90^\circ</annotation></semantics></math>.
+</figcaption>
+</figure>
+<p>In trained writers, the slow ramp is too shallow to separate
+neighbours: it changes by only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">c\theta</annotation></semantics></math>
+per step. Its job is to push far keys down, by an amount that grows with
+distance. When we remove the sine part
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>)
+of the slow-plane carriers from the scores, attention to far keys rises
+and attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+falls in every model. Removing the cosine part
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>),
+which is nearly constant over the context, changes almost nothing.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model (writers)</th>
+<th style="text-align: right;">Remove slow sine
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+prev</th>
+<th
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+far</th>
+<th style="text-align: right;">Remove slow cosine
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>):
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math>
+prev</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pythia-160M (7)</td>
+<td style="text-align: right;">−0.167</td>
+<td style="text-align: right;">+0.255</td>
+<td style="text-align: right;">+0.004</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">OLMo-150M (12)</td>
+<td style="text-align: right;">−0.118</td>
+<td style="text-align: right;">+0.164</td>
+<td style="text-align: right;">+0.003</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Qwen2.5-0.5B (19)</td>
+<td style="text-align: right;">−0.064</td>
+<td style="text-align: right;">+0.098</td>
+<td style="text-align: right;">−0.005</td>
+</tr>
+</tbody>
+</table>
+<h3 id="who-does-what-in-real-models">3.6 Who does what in real
+models</h3>
+<p>Figure 9B splits the margins of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+by plane speed. We call a plane <em>fast</em> if
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>θ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">\theta_i&gt;0.3</annotation></semantics></math>,
+<em>slow</em> if it turns less than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>
+over 512 tokens, and <em>middle</em> otherwise.</p>
+<figure class="wide">
+<img src="assets/fig9-rope-real.svg" alt="Left: histogram of fast-plane peak offsets clustered at 1. Right: stacked bars showing the share of fast, middle and slow planes in each margin for three models.">
+<figcaption>
+<strong>Figure 9.</strong> (A) Peak offsets
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Δ</mi><mo>*</mo></msup><mo>=</mo><mi>φ</mi><mi>/</mi><mi>θ</mi></mrow><annotation encoding="application/x-tex">\Delta^*=\varphi/\theta</annotation></semantics></math>
+of all fast planes of all writers, weighted by plane strength. (B) Share
+of the carrier margin of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+contributed by fast, middle and slow planes, averaged over writers.
+“Far” is the mean over all keys two or more steps back within 512
+tokens.
+</figcaption>
+</figure>
+<p>The division of labour is the same in all three models:</p>
+<ul>
+<li><strong>Pointing at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+is done by fast planes.</strong> They give 89–111% of the margin over
+the token itself and 92–102% of the margin over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.
+Middle and slow planes give almost nothing here.</li>
+<li><strong>Pushing far keys down is shared.</strong> Fast planes give
+40–61%, middle planes 25–54%, and slow planes 6–22%. The mix differs by
+model: Qwen2.5 leans on middle planes, and Pythia uses slow planes the
+most.</li>
+</ul>
+</section>
+<section id="compare">
+<h2 id="two-encodings-one-plan">4. Two encodings, one plan</h2>
+<p>Both kinds of heads solve the same three sub-problems, with different
+tools:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sub-problem</th>
+<th style="text-align: left;">GPT-2 (learned absolute)</th>
+<th style="text-align: left;">RoPE models</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prefer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math></td>
+<td style="text-align: left;">tangent ramp on the slow helix
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>)</td>
+<td style="text-align: left;">fast-plane pointer,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\varphi=\theta</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prefer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+over the token itself</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>
+rewards different content</td>
+<td style="text-align: left;">fast-plane pointer,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mi>θ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\cos\theta&lt;1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ignore far tokens</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
+window, plus the ramp</td>
+<td style="text-align: left;">middle-plane window and slow-plane
+ramp</td>
+</tr>
+</tbody>
+</table>
+<p>The difference comes from the material. GPT-2 has only a slow helix,
+so it cannot point sharply by position alone. It orders neighbours with
+a steep ramp and relies on token content to remove the token itself, and
+that last step fails on repeated tokens. A RoPE model is given exact
+fast rotations for free, so a single choice of angle,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>φ</mi><mo>=</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\varphi=\theta</annotation></semantics></math>,
+handles both the token itself and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t-2</annotation></semantics></math>.</p>
+<p>In both cases the head first finds something that does not change
+from token to token: the shared helix in GPT-2, the constant carrier in
+RoPE. It then reads position against that fixed reference. In the words
+of the epigraph, <em>knowing the constant is called insight</em>.</p>
+</section>
+<section id="methods">
+<h2 id="methods-and-caveats">Methods and caveats</h2>
+<ul>
+<li><strong>Models.</strong> GPT-2 Small (OpenAI weights). Pythia-160M
+(step 143000; rotary on 25% of head dimensions, giving 8 planes),
+OLMo-150M and Qwen2.5-0.5B.</li>
+<li><strong>Writers.</strong> Heads whose mean attention to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+exceeds 0.3 on random-token sequences: 9 in GPT-2 Small, all in layers
+2–4 (we scanned layers 0–5); 8, 13 and 18 in the three RoPE models (7,
+12 and 19 in the intervention run, which used a separate forward
+pass).</li>
+<li><strong>Inputs.</strong> All measurements use sequences of random
+tokens: length 1,024 for GPT-2 and 512 for the RoPE models. Natural text
+may change the numbers, especially for content-dependent parts such as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>−</mo></msup><annotation encoding="application/x-tex">H^-</annotation></semantics></math>.</li>
+<li><strong>GPT-2 split.</strong> We append a constant coordinate to
+absorb the query and key biases, form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+and split it as above. Figure 4 uses position-averaged inputs, so it
+shows only the positional part of the score; Figures 5 and 6 use real
+inputs.</li>
+<li><strong>RoPE carrier.</strong> For each writer we average its
+pre-rotation queries and keys over tokens and positions, and compute
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mi>i</mi></msub><annotation encoding="application/x-tex">B_i</annotation></semantics></math>
+per plane. The intervention subtracts the slow-plane carrier terms
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>A</mi><mi>i</mi></msub><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i A_i\cos(\theta_i\Delta)</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>B</mi><mi>i</mi></msub><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>θ</mi><mi>i</mi></msub><mi>Δ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i B_i\sin(\theta_i\Delta)</annotation></semantics></math>
+from the head’s logits and recomputes its own attention, with no effect
+on later layers.</li>
+<li><strong>Measures.</strong> Margins are in logits. Attention changes
+are in attention weight. Matrix-energy shares, used in our other posts,
+are a different quantity and do not appear here.</li>
+</ul>
+</section>
+<section id="data">
+<h2 id="data">Data</h2>
+<ul class="data-links">
+<li>
+<a href="data/positional_profiles.json">Positional score profiles
+(Figure 4)</a> · <a href="data/gpt2_parts.json">Three-part margins
+(Figure 6)</a> · <a href="data/repeat_token.json">Repeated-token test
+(Figure 5)</a>
+</li>
+<li>
+<a href="data/rope_shares.json">RoPE plane shares (Figure 9)</a> ·
+<a href="data/rope_interventions.txt">Slow-plane interventions</a>
+</li>
+<li>
+<a href="../symmetric-k-composition/">From Positive Eigenvalues to Token
+Matching</a> · <a href="../matrix-stability/">Why Matching Operators
+Stay Stable Across Distance</a>
+</li>
+</ul>
+</section>
+<section id="references">
+<h2 id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent"
+role="list">
+<div id="ref-barbero2025" class="csl-entry" role="listitem">
+Barbero, Federico, Alex Vitvitskyi, Christos Perivolaropoulos, Razvan
+Pascanu, and Petar Veličković. 2025. <span>“Round and Round We Go! What
+Makes Rotary Positional Encodings Useful?”</span> In <em>International
+Conference on Learning Representations</em>. <a
+href="https://arxiv.org/abs/2410.06205">https://arxiv.org/abs/2410.06205</a>.
+</div>
+<div id="ref-cheng2026slash" class="csl-entry" role="listitem">
+Cheng, Yuan, Fengzhuo Zhang, Yunlong Hou, Cunxiao Du, Chao Du, Tianyu
+Pang, Aixin Sun, and Zhuoran Yang. 2026. <span>“Demystifying the Slash
+Pattern in Attention: The Role of <span>RoPE</span>.”</span> In
+<em>International Conference on Machine Learning</em>. <a
+href="https://arxiv.org/abs/2601.08297">https://arxiv.org/abs/2601.08297</a>.
+</div>
+<div id="ref-elhage2021" class="csl-entry" role="listitem">
+Elhage, Nelson, Neel Nanda, Catherine Olsson, et al. 2021. <span>“A
+Mathematical Framework for Transformer Circuits.”</span> Transformer
+Circuits Thread. <a
+href="https://transformer-circuits.pub/2021/framework/index.html">https://transformer-circuits.pub/2021/framework/index.html</a>.
+</div>
+<div id="ref-olsson2022" class="csl-entry" role="listitem">
+Olsson, Catherine, Nelson Elhage, Neel Nanda, et al. 2022.
+<span>“In-Context Learning and Induction Heads.”</span> Transformer
+Circuits Thread. <a
+href="https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html">https://transformer-circuits.pub/2022/in-context-learning-and-induction-heads/index.html</a>.
+</div>
+<div id="ref-su2021" class="csl-entry" role="listitem">
+Su, Jianlin, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, and Yunfeng
+Liu. 2024. <span>“<span>RoFormer</span>: Enhanced Transformer with
+Rotary Position Embedding.”</span> <em>Neurocomputing</em> 568. <a
+href="https://arxiv.org/abs/2104.09864">https://arxiv.org/abs/2104.09864</a>.
+</div>
+<div id="ref-yedidia2023helix" class="csl-entry" role="listitem">
+Yedidia, Adam. 2023a. <span>“<span>GPT-2</span>’s Positional Embedding
+Matrix Is a Helix.”</span> LessWrong. <a
+href="https://www.lesswrong.com/posts/qvWP3aBDBaqXvPNhS/gpt-2-s-positional-embedding-matrix-is-a-helix">https://www.lesswrong.com/posts/qvWP3aBDBaqXvPNhS/gpt-2-s-positional-embedding-matrix-is-a-helix</a>.
+</div>
+<div id="ref-yedidia2023prev" class="csl-entry" role="listitem">
+———. 2023b. <span>“The Positional Embedding Matrix and Previous-Token
+Heads: How Do They Actually Work?”</span> LessWrong. <a
+href="https://www.lesswrong.com/posts/zRA8B2FJLtTYRgie6/the-positional-embedding-matrix-and-previous-token-heads-how">https://www.lesswrong.com/posts/zRA8B2FJLtTYRgie6/the-positional-embedding-matrix-and-previous-token-heads-how</a>.
+</div>
+</div>
+</section>
+<aside id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>We measure
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><mo stretchy="false" form="prefix">⟨</mo><mi>H</mi><mo>,</mo><msub><mi>D</mi><mtext mathvariant="normal">far</mtext></msub><mo>−</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\tfrac12\langle H, D_{\text{far}}-D_{1}\rangle</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>
+is the covariance of the displacement
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+between the query and a key at distance 1 or at a far distance,
+restricted to position subspaces. The main circle is the frequency-2
+Fourier block of the in-layer position components (period
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≈</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">\approx 512</annotation></semantics></math>
+over 1,024 positions); the height is the frequency-1 block.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</aside>
+</article><footer class="pt-footer"><a href="/induction-circuit/">← All induction-circuit posts</a><span>© 2026 Shaoxiang Wu</span></footer></main></body></html>
