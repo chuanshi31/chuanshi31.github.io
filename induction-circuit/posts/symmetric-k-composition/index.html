@@ -204,7 +204,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">57 ± 14</td>
 <td style="text-align: right;">8 ± 5</td>
 <td style="text-align: right;">35 ± 10</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">4.4</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -212,7 +212,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">25 ± 3</td>
 <td style="text-align: right;">50 ± 1</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">0.06</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">GPT-2</td>
@@ -220,7 +220,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">63 ± 7</td>
 <td style="text-align: right;">5 ± 1</td>
 <td style="text-align: right;">32 ± 5</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">9.6</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -228,7 +228,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">27 ± 7</td>
 <td style="text-align: right;">24 ± 7</td>
 <td style="text-align: right;">49 ± 2</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">0.13</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">OLMo</td>
@@ -236,7 +236,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">61 ± 12</td>
 <td style="text-align: right;">5 ± 3</td>
 <td style="text-align: right;">33 ± 8</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">15.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -244,7 +244,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">25 ± 2</td>
 <td style="text-align: right;">50 ± 0</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">0.36</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Qwen2.5</td>
@@ -252,7 +252,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">59 ± 15</td>
 <td style="text-align: right;">8 ± 6</td>
 <td style="text-align: right;">34 ± 10</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">7.6</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"></td>
@@ -260,7 +260,7 @@ style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/
 <td style="text-align: right;">26 ± 8</td>
 <td style="text-align: right;">25 ± 7</td>
 <td style="text-align: right;">49 ± 3</td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">0.11</td>
 </tr>
 </tbody>
 </table>
@@ -358,16 +358,6 @@ center term and which in the context terms. With the average as center,
 the two middle terms average to zero over contexts, and in random-token
 text the last term does too. So the mean margin is carried by the center
 term, which is what the next section analyses.</p>
-<figure class="wide">
-<img src="assets/fig3-centers.svg" alt="Left: a residual vector drawn as a sum of contributions. Right: occurrences of two tokens scattered around their centers, with the center difference.">
-<figcaption>
-<strong>Figure 3.</strong> (A) The residual stream is a sum of
-contributions; some depend only on the token, others on the context. (B)
-Occurrences of two tokens in different contexts scatter around their
-centers. Averaging cancels the scatter and leaves the centers.
-Schematic.
-</figcaption>
-</figure>
 <p><strong>A test: the center distinguishes tokens.</strong> If the
 center carries the token’s identity, an average over a few contexts
 should be enough to tell tokens apart. We take 512 tokens and place each
@@ -380,7 +370,7 @@ closest, by cosine, to its own reference among all 512.</p>
 <figure class="wide">
 <img src="assets/fig3b-identity.svg" alt="For five models, the cosine between a token's query and its own reference is 0.82 to 0.99, while the most similar other token reaches only 0.26 to 0.41; top-1 identification is 100%.">
 <figcaption>
-<strong>Figure 4.</strong> Identifying 512 tokens from averages over two
+<strong>Figure 3.</strong> Identifying 512 tokens from averages over two
 contexts. Orange: cosine between a token’s query average and its own
 reference average. Grey: cosine with the most similar of the other 511
 tokens. “L3 vs L2”: query at layer 3, reference at layer 2.
@@ -827,7 +817,7 @@ raises the margin; it does not predict full alignment.</p>
 <figure class="wide">
 <img src="assets/fig4-evidence.svg" alt="Three bar charts comparing Writer-Reader and control pairs: share of the margin carried by H+ on S, ratio of H+ gain to H- loss, and weighted overlap of H+ and S.">
 <figcaption>
-<strong>Figure 5.</strong> (A) Share of the total margin carried by
+<strong>Figure 4.</strong> (A) Share of the total margin carried by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⟨</mo><msup><mi>H</mi><mo>+</mo></msup><mo>,</mo><mi>S</mi><mo stretchy="false" form="postfix">⟩</mo></mrow><annotation encoding="application/x-tex">\langle H^+,S\rangle</annotation></semantics></math>.
 (B) Gain from
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
@@ -865,8 +855,9 @@ are paired with the strongest directions of
 in order;</li>
 <li><strong>worst</strong>: they are paired in reverse order;</li>
 <li><strong>random</strong>: random rotations (8 draws);</li>
-<li><strong>learned</strong>: the trained directions; All rotations stay
-inside the
+<li><strong>learned</strong>: the trained directions.</li>
+</ul>
+<p>All rotations stay inside the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>d</mi><mi>h</mi></msub></mrow><annotation encoding="application/x-tex">2d_h</annotation></semantics></math>-dimensional
 space of Section 6.2, so “best” means the best alignment that this
 route’s
@@ -883,12 +874,11 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
 together) from the Reader’s logits, as in Section 1 but for one Writer
 at a time. The Reader’s other Writers stay, so attention does not fall
-to the 1–7% of Section 1.</li>
-</ul>
+to the 1–7% of Section 1.</p>
 <figure class="wide">
 <img src="assets/fig5-rotation.svg" alt="Attention on the correct position for each model under worst, random, learned and best directions of H+.">
 <figcaption>
-<strong>Figure 6.</strong> Reader attention on the correct position when
+<strong>Figure 5.</strong> Reader attention on the correct position when
 the route is removed, and when the eigendirections of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mo>+</mo></msup><annotation encoding="application/x-tex">H^+</annotation></semantics></math>
 are rotated with its eigenvalues fixed. Each dot is one model (mean over
@@ -1264,7 +1254,7 @@ compared with ordinary head pairs from the same layers.</p>
 <figure class="wide">
 <img src="assets/fig6-stability.svg" alt="Rotary low-frequency share and mean matrix change for selected and ordinary routes across Pythia and OLMo scales.">
 <figcaption>
-<strong>Figure 7.</strong> (A) Share of the rotary energy on slow
+<strong>Figure 6.</strong> (A) Share of the rotary energy on slow
 planes. (B) Mean relative change of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>D</mi></msub><annotation encoding="application/x-tex">C_D</annotation></semantics></math>
 over offsets,
