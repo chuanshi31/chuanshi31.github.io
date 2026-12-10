@@ -1,0 +1,1001 @@
+{
+  "orientation_target": "S",
+  "models": [
+    {
+      "model": "Qwen2.5-0.5B",
+      "family": "qwen2",
+      "routes": 32,
+      "attention": {
+        "worst": 0.29098740729154715,
+        "random": 0.39914499026097827,
+        "learned": 0.7268018144061512,
+        "best": 0.8764607496072316
+      },
+      "original_best_attention": 0.8921197630759485,
+      "original_worst_attention": 0.33000241849015793,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.020374820056512467,
+          "minus_bplus": 0.00030812527531657083,
+          "Tplus": 0.0002945216166116051,
+          "mplus_ref": 0.020977466948440642
+        },
+        "random_expectation": {
+          "Gplus": 0.963281366230192,
+          "minus_bplus": 0.019176320786052237,
+          "Tplus": 0.12490495470225578,
+          "mplus_ref": 1.1073626417185
+        },
+        "learned": {
+          "Gplus": 3.8942069779868613,
+          "minus_bplus": 0.0643733068852165,
+          "Tplus": 0.7753130654997604,
+          "mplus_ref": 4.733893350371838
+        },
+        "best": {
+          "Gplus": 6.33548847855576,
+          "minus_bplus": 0.12148527506960943,
+          "Tplus": 0.5979969829071093,
+          "mplus_ref": 7.054970736532479
+        }
+      },
+      "best_beats_learned": 30,
+      "best_beats_original_best": 10,
+      "reference_error": 3.552713678800501e-15,
+      "attention_replay_error": 2.673451023144091e-06
+    },
+    {
+      "model": "Qwen2.5-1.5B",
+      "family": "qwen2",
+      "routes": 29,
+      "attention": {
+        "worst": 0.22956032578375563,
+        "random": 0.32259448562268234,
+        "learned": 0.587843683292081,
+        "best": 0.7080356949821831
+      },
+      "original_best_attention": 0.780357435733718,
+      "original_worst_attention": 0.22529404074660456,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.04931819453606085,
+          "minus_bplus": 0.000760178443648971,
+          "Tplus": -0.006450427160600517,
+          "mplus_ref": 0.0436279458191093
+        },
+        "random_expectation": {
+          "Gplus": 1.4883871468285272,
+          "minus_bplus": 0.04740506974302304,
+          "Tplus": 0.531410979868452,
+          "mplus_ref": 2.067203196440002
+        },
+        "learned": {
+          "Gplus": 6.985816466350221,
+          "minus_bplus": 0.1289540783508754,
+          "Tplus": 2.3599240357684783,
+          "mplus_ref": 9.474694580469574
+        },
+        "best": {
+          "Gplus": 13.921815321219036,
+          "minus_bplus": 0.6344505247540028,
+          "Tplus": 2.3349966663545882,
+          "mplus_ref": 16.89126251232763
+        }
+      },
+      "best_beats_learned": 22,
+      "best_beats_original_best": 2,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 6.671017759307674e-07
+    },
+    {
+      "model": "Qwen2.5-3B",
+      "family": "qwen2",
+      "routes": 44,
+      "attention": {
+        "worst": 0.22439755178946907,
+        "random": 0.2906390488516129,
+        "learned": 0.4757387815119423,
+        "best": 0.6801967851986511
+      },
+      "original_best_attention": 0.7009136354596768,
+      "original_worst_attention": 0.23078618901984302,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.07098191309639794,
+          "minus_bplus": 0.0010607010242051195,
+          "Tplus": 0.0722419755412059,
+          "mplus_ref": 0.14428458966180896
+        },
+        "random_expectation": {
+          "Gplus": 2.535053659933874,
+          "minus_bplus": 0.018602305274278662,
+          "Tplus": 0.3513025317085905,
+          "mplus_ref": 2.9049584969167435
+        },
+        "learned": {
+          "Gplus": 6.8046508001533885,
+          "minus_bplus": 0.08765886060534271,
+          "Tplus": 2.595640089434924,
+          "mplus_ref": 9.487949750193655
+        },
+        "best": {
+          "Gplus": 21.125600723445807,
+          "minus_bplus": 0.0994213479787918,
+          "Tplus": -2.4666266168392132,
+          "mplus_ref": 18.758395454585386
+        }
+      },
+      "best_beats_learned": 42,
+      "best_beats_original_best": 4,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 8.98721052133844e-07
+    },
+    {
+      "model": "Qwen2.5-7B",
+      "family": "qwen2",
+      "routes": 30,
+      "attention": {
+        "worst": 0.236754951340032,
+        "random": 0.30577612847839175,
+        "learned": 0.5329141111850828,
+        "best": 0.7334457969936047
+      },
+      "original_best_attention": 0.7771789953328676,
+      "original_worst_attention": 0.2381201358013328,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.03300123951723291,
+          "minus_bplus": 0.0004880410576674451,
+          "Tplus": -0.00010613207260551963,
+          "mplus_ref": 0.033383148502294846
+        },
+        "random_expectation": {
+          "Gplus": 1.1902453958123633,
+          "minus_bplus": 0.03294466305355621,
+          "Tplus": 0.3126430273775346,
+          "mplus_ref": 1.5358330862434542
+        },
+        "learned": {
+          "Gplus": 5.355452617494959,
+          "minus_bplus": 0.09576444347811454,
+          "Tplus": 1.3885603728704294,
+          "mplus_ref": 6.839777433843503
+        },
+        "best": {
+          "Gplus": 10.705308400930948,
+          "minus_bplus": 0.29318879728982855,
+          "Tplus": 1.319650977545671,
+          "mplus_ref": 12.318148175766447
+        }
+      },
+      "best_beats_learned": 26,
+      "best_beats_original_best": 5,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 8.127397553292504e-07
+    },
+    {
+      "model": "dolma1_7-150M_default",
+      "family": "olmo",
+      "routes": 29,
+      "attention": {
+        "worst": 0.2769077337237606,
+        "random": 0.4212989490687111,
+        "learned": 0.5583678742067046,
+        "best": 0.6748077788139385
+      },
+      "original_best_attention": 0.7199425655710048,
+      "original_worst_attention": 0.2914437181171938,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.6180073466477303,
+          "minus_bplus": 0.007903874338762561,
+          "Tplus": 0.19948764507033176,
+          "mplus_ref": 0.8253988660568247
+        },
+        "random_expectation": {
+          "Gplus": 4.423185474649444,
+          "minus_bplus": 0.117867602191711,
+          "Tplus": 0.473226623830726,
+          "mplus_ref": 5.014279700671881
+        },
+        "learned": {
+          "Gplus": 10.410251729993753,
+          "minus_bplus": 0.1900793704304897,
+          "Tplus": 2.1459822827626835,
+          "mplus_ref": 12.746313383186926
+        },
+        "best": {
+          "Gplus": 18.958244821647718,
+          "minus_bplus": 0.6004577527700061,
+          "Tplus": -0.2749970915655205,
+          "mplus_ref": 19.283705482852202
+        }
+      },
+      "best_beats_learned": 27,
+      "best_beats_original_best": 4,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 4.7069516262432387e-07
+    },
+    {
+      "model": "dolma1_7-1B_default",
+      "family": "olmo",
+      "routes": 34,
+      "attention": {
+        "worst": 0.3992753182605663,
+        "random": 0.5577469579093911,
+        "learned": 0.6814132992608664,
+        "best": 0.8124002397657665
+      },
+      "original_best_attention": 0.8485366117096201,
+      "original_worst_attention": 0.4650873959700247,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.5394749083911553,
+          "minus_bplus": 0.007730187701060557,
+          "Tplus": 0.24258356757830202,
+          "mplus_ref": 0.7897886636705178
+        },
+        "random_expectation": {
+          "Gplus": 3.353603902051312,
+          "minus_bplus": 0.09742283855982149,
+          "Tplus": 0.6411419416640084,
+          "mplus_ref": 4.092168682275142
+        },
+        "learned": {
+          "Gplus": 8.014511893128775,
+          "minus_bplus": 0.14982575836482667,
+          "Tplus": 2.8067755950635593,
+          "mplus_ref": 10.97111324655716
+        },
+        "best": {
+          "Gplus": 16.73937223415311,
+          "minus_bplus": 0.6862598608047692,
+          "Tplus": 0.602079340313922,
+          "mplus_ref": 18.0277114352718
+        }
+      },
+      "best_beats_learned": 30,
+      "best_beats_original_best": 5,
+      "reference_error": 5.329070518200751e-15,
+      "attention_replay_error": 5.178086999180209e-07
+    },
+    {
+      "model": "dolma1_7-300M_default",
+      "family": "olmo",
+      "routes": 38,
+      "attention": {
+        "worst": 0.30125943810899997,
+        "random": 0.44473745860357294,
+        "learned": 0.6132609225563456,
+        "best": 0.7558052394278328
+      },
+      "original_best_attention": 0.7810493022246883,
+      "original_worst_attention": 0.3687244084201063,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.586169784898306,
+          "minus_bplus": 0.007544340471428234,
+          "Tplus": 0.20878317827366874,
+          "mplus_ref": 0.802497303643403
+        },
+        "random_expectation": {
+          "Gplus": 4.195927220937414,
+          "minus_bplus": 0.10422399839648673,
+          "Tplus": 0.17344314315227036,
+          "mplus_ref": 4.473594362486171
+        },
+        "learned": {
+          "Gplus": 11.621909416852626,
+          "minus_bplus": 0.19733547803128765,
+          "Tplus": 0.38257279223436824,
+          "mplus_ref": 12.20181768711828
+        },
+        "best": {
+          "Gplus": 18.78910064866511,
+          "minus_bplus": 0.4421959148128149,
+          "Tplus": -1.3268211788648265,
+          "mplus_ref": 17.904475384613097
+        }
+      },
+      "best_beats_learned": 38,
+      "best_beats_original_best": 7,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 3.1942156086817164e-07
+    },
+    {
+      "model": "dolma1_7-530M_default",
+      "family": "olmo",
+      "routes": 34,
+      "attention": {
+        "worst": 0.33508478087318894,
+        "random": 0.47972592432463024,
+        "learned": 0.6556672279223912,
+        "best": 0.8124597043517908
+      },
+      "original_best_attention": 0.850296572659288,
+      "original_worst_attention": 0.42610721724919237,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.6177997967058227,
+          "minus_bplus": 0.008665355740884747,
+          "Tplus": 0.3884244697793915,
+          "mplus_ref": 1.014889622226099
+        },
+        "random_expectation": {
+          "Gplus": 4.403187978365653,
+          "minus_bplus": 0.10542244511585476,
+          "Tplus": 0.32573160477426455,
+          "mplus_ref": 4.834342028255772
+        },
+        "learned": {
+          "Gplus": 12.306739430967918,
+          "minus_bplus": 0.21203540050405914,
+          "Tplus": 0.6647058641163769,
+          "mplus_ref": 13.183480695588354
+        },
+        "best": {
+          "Gplus": 22.174176272274497,
+          "minus_bplus": 0.5179114892836819,
+          "Tplus": -1.6648691059151899,
+          "mplus_ref": 21.027218655642987
+        }
+      },
+      "best_beats_learned": 34,
+      "best_beats_original_best": 7,
+      "reference_error": 3.552713678800501e-15,
+      "attention_replay_error": 3.2431797974963317e-07
+    },
+    {
+      "model": "dolma1_7-60M_default",
+      "family": "olmo",
+      "routes": 31,
+      "attention": {
+        "worst": 0.4490301292862135,
+        "random": 0.6125704613591438,
+        "learned": 0.7649058890496009,
+        "best": 0.7929585151966947
+      },
+      "original_best_attention": 0.7981108283001951,
+      "original_worst_attention": 0.3903431027005014,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.7350984972869784,
+          "minus_bplus": 0.008089224371837823,
+          "Tplus": -0.08218859469596175,
+          "mplus_ref": 0.6609991269628545
+        },
+        "random_expectation": {
+          "Gplus": 6.758822860889464,
+          "minus_bplus": 0.17209157712837,
+          "Tplus": -0.4790345568786205,
+          "mplus_ref": 6.451879881139214
+        },
+        "learned": {
+          "Gplus": 16.126113337813745,
+          "minus_bplus": 0.27038837739398053,
+          "Tplus": 0.5756672976026584,
+          "mplus_ref": 16.972169012810387
+        },
+        "best": {
+          "Gplus": 26.070071248702828,
+          "minus_bplus": 0.5517005872794676,
+          "Tplus": -2.7884694862688613,
+          "mplus_ref": 23.833302349713435
+        }
+      },
+      "best_beats_learned": 22,
+      "best_beats_original_best": 13,
+      "reference_error": 1.7763568394002505e-14,
+      "attention_replay_error": 2.528412694768889e-07
+    },
+    {
+      "model": "dolma1_7-750M_default",
+      "family": "olmo",
+      "routes": 34,
+      "attention": {
+        "worst": 0.47828217803833856,
+        "random": 0.6179721845989825,
+        "learned": 0.7277451561171908,
+        "best": 0.8393416946343185
+      },
+      "original_best_attention": 0.8595544840170735,
+      "original_worst_attention": 0.5293417988305196,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 1.184699012280116,
+          "minus_bplus": 0.01649372301456608,
+          "Tplus": 0.6161709921107009,
+          "mplus_ref": 1.817363727405383
+        },
+        "random_expectation": {
+          "Gplus": 6.76469108372569,
+          "minus_bplus": 0.17461140957354063,
+          "Tplus": 1.365104230044331,
+          "mplus_ref": 8.304406723343561
+        },
+        "learned": {
+          "Gplus": 16.78823533809839,
+          "minus_bplus": 0.29954228484764,
+          "Tplus": 4.61558007816513,
+          "mplus_ref": 21.70335770111116
+        },
+        "best": {
+          "Gplus": 30.38809173116639,
+          "minus_bplus": 0.9346428237107166,
+          "Tplus": 1.5968770446629774,
+          "mplus_ref": 32.91961159954008
+        }
+      },
+      "best_beats_learned": 33,
+      "best_beats_original_best": 8,
+      "reference_error": 7.105427357601002e-15,
+      "attention_replay_error": 1.2668581927943734e-07
+    },
+    {
+      "model": "dolma1_7-90M_default",
+      "family": "olmo",
+      "routes": 23,
+      "attention": {
+        "worst": 0.3102431171043384,
+        "random": 0.46027658646630526,
+        "learned": 0.6486304570043008,
+        "best": 0.6943784292697478
+      },
+      "original_best_attention": 0.7233527829578392,
+      "original_worst_attention": 0.3120178038337647,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.7837619851384461,
+          "minus_bplus": 0.011326593987424662,
+          "Tplus": 0.1527433998591303,
+          "mplus_ref": 0.9478319789850012
+        },
+        "random_expectation": {
+          "Gplus": 6.238034734620678,
+          "minus_bplus": 0.1740822981635204,
+          "Tplus": 0.7120484457651327,
+          "mplus_ref": 7.1241654785493305
+        },
+        "learned": {
+          "Gplus": 18.983678586708432,
+          "minus_bplus": 0.32962518488336506,
+          "Tplus": 3.2829381445749215,
+          "mplus_ref": 22.59624191616672
+        },
+        "best": {
+          "Gplus": 28.404176926734667,
+          "minus_bplus": 0.7648580776550518,
+          "Tplus": 0.15663419426889444,
+          "mplus_ref": 29.325669198658613
+        }
+      },
+      "best_beats_learned": 18,
+      "best_beats_original_best": 3,
+      "reference_error": 4.973799150320701e-14,
+      "attention_replay_error": 1.004421963379798e-07
+    },
+    {
+      "model": "gpt2-medium",
+      "family": "gpt2",
+      "routes": 11,
+      "attention": {
+        "worst": 0.31751693775399065,
+        "random": 0.5750371897481498,
+        "learned": 0.6176756124345343,
+        "best": 0.7787661662102804
+      },
+      "original_best_attention": 0.807773459422181,
+      "original_worst_attention": 0.36484328937155913,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.7920568922743608,
+          "minus_bplus": 0.01076816005921158,
+          "Tplus": 0.5685333209566479,
+          "mplus_ref": 1.3713583732902204
+        },
+        "random_expectation": {
+          "Gplus": 5.805026095923151,
+          "minus_bplus": 0.17590381687224266,
+          "Tplus": 0.8929309427250585,
+          "mplus_ref": 6.873860855520452
+        },
+        "learned": {
+          "Gplus": 9.301780818399191,
+          "minus_bplus": 0.16241550353357537,
+          "Tplus": 2.1031022791465888,
+          "mplus_ref": 11.567298601079356
+        },
+        "best": {
+          "Gplus": 16.50653678415986,
+          "minus_bplus": 0.5151545539428563,
+          "Tplus": 0.8097991804342587,
+          "mplus_ref": 17.831490518536974
+        }
+      },
+      "best_beats_learned": 11,
+      "best_beats_original_best": 0,
+      "reference_error": 3.552713678800501e-15,
+      "attention_replay_error": 3.76183726058521e-07
+    },
+    {
+      "model": "gpt2",
+      "family": "gpt2",
+      "routes": 13,
+      "attention": {
+        "worst": 0.3729308385306314,
+        "random": 0.6397462042112828,
+        "learned": 0.7070880701223516,
+        "best": 0.8242869500910196
+      },
+      "original_best_attention": 0.8509867360602982,
+      "original_worst_attention": 0.5172640517007849,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.3754787939106608,
+          "minus_bplus": 0.0031999115736864253,
+          "Tplus": 0.36572956523790956,
+          "mplus_ref": 0.7444082707222568
+        },
+        "random_expectation": {
+          "Gplus": 3.9730313094249774,
+          "minus_bplus": 0.11405334590111688,
+          "Tplus": 0.6705437564946942,
+          "mplus_ref": 4.7576284118207885
+        },
+        "learned": {
+          "Gplus": 7.506053664276272,
+          "minus_bplus": 0.13077566843766542,
+          "Tplus": 1.545173561330724,
+          "mplus_ref": 9.182002894044661
+        },
+        "best": {
+          "Gplus": 12.331821113527697,
+          "minus_bplus": 0.3575377568432645,
+          "Tplus": 0.5624264888886746,
+          "mplus_ref": 13.251785359259635
+        }
+      },
+      "best_beats_learned": 13,
+      "best_beats_original_best": 4,
+      "reference_error": 1.7763568394002505e-15,
+      "attention_replay_error": 1.5275833975536557e-07
+    },
+    {
+      "model": "pythia-1.4b",
+      "family": "pythia",
+      "routes": 36,
+      "attention": {
+        "worst": 0.36082206910978626,
+        "random": 0.5363894551093836,
+        "learned": 0.6541997024776869,
+        "best": 0.7627145961583415
+      },
+      "original_best_attention": 0.7990808463289305,
+      "original_worst_attention": 0.33557691066162293,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.22957716406343787,
+          "minus_bplus": 0.00343469866598816,
+          "Tplus": 0.07721274388820763,
+          "mplus_ref": 0.3102246066176337
+        },
+        "random_expectation": {
+          "Gplus": 1.255328616018752,
+          "minus_bplus": 0.024727036234900766,
+          "Tplus": 0.08345540799872771,
+          "mplus_ref": 1.3635110602523806
+        },
+        "learned": {
+          "Gplus": 2.6635789327526362,
+          "minus_bplus": 0.0451982859346893,
+          "Tplus": 0.4252692646419241,
+          "mplus_ref": 3.1340464833292496
+        },
+        "best": {
+          "Gplus": 4.90163077657782,
+          "minus_bplus": 0.10470554709883689,
+          "Tplus": -0.36487524322603904,
+          "mplus_ref": 4.641461080450617
+        }
+      },
+      "best_beats_learned": 35,
+      "best_beats_original_best": 7,
+      "reference_error": 8.881784197001252e-16,
+      "attention_replay_error": 1.71216041344735e-08
+    },
+    {
+      "model": "pythia-160m",
+      "family": "pythia",
+      "routes": 29,
+      "attention": {
+        "worst": 0.32215083916849985,
+        "random": 0.44369380041914996,
+        "learned": 0.6176010381256389,
+        "best": 0.5459368836139478
+      },
+      "original_best_attention": 0.6229383388156802,
+      "original_worst_attention": 0.1230237660976218,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.4870811200987765,
+          "minus_bplus": 0.006751055881981839,
+          "Tplus": 0.11248467692831143,
+          "mplus_ref": 0.6063168529090698
+        },
+        "random_expectation": {
+          "Gplus": 3.1152401355376367,
+          "minus_bplus": 0.1079849255897417,
+          "Tplus": 0.39290179926775337,
+          "mplus_ref": 3.616126860395132
+        },
+        "learned": {
+          "Gplus": 5.726401004231669,
+          "minus_bplus": 0.11369512086807636,
+          "Tplus": 2.6052187532131628,
+          "mplus_ref": 8.445314878312908
+        },
+        "best": {
+          "Gplus": 12.135701165100008,
+          "minus_bplus": 0.6199377276158924,
+          "Tplus": -2.583634930789959,
+          "mplus_ref": 10.172003961925942
+        }
+      },
+      "best_beats_learned": 16,
+      "best_beats_original_best": 11,
+      "reference_error": 3.552713678800501e-15,
+      "attention_replay_error": 1.0505353809087126e-08
+    },
+    {
+      "model": "pythia-1b",
+      "family": "pythia",
+      "routes": 18,
+      "attention": {
+        "worst": 0.32021265684018874,
+        "random": 0.4621778799894155,
+        "learned": 0.6381092223260401,
+        "best": 0.8074008751202989
+      },
+      "original_best_attention": 0.8120388991247304,
+      "original_worst_attention": 0.24695415703225526,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.24872434250344097,
+          "minus_bplus": 0.003761659314483678,
+          "Tplus": 0.13285444161775323,
+          "mplus_ref": 0.38534044343567786
+        },
+        "random_expectation": {
+          "Gplus": 1.496628206736988,
+          "minus_bplus": 0.022144939027751474,
+          "Tplus": 0.05084887860729908,
+          "mplus_ref": 1.5696220243720387
+        },
+        "learned": {
+          "Gplus": 3.1257872920949286,
+          "minus_bplus": 0.05230551512190969,
+          "Tplus": 0.4343482794919513,
+          "mplus_ref": 3.6124410867087895
+        },
+        "best": {
+          "Gplus": 7.101755644207571,
+          "minus_bplus": 0.1008239633914647,
+          "Tplus": -0.4578725899521854,
+          "mplus_ref": 6.74470701764685
+        }
+      },
+      "best_beats_learned": 18,
+      "best_beats_original_best": 7,
+      "reference_error": 8.881784197001252e-16,
+      "attention_replay_error": 6.240338579210913e-09
+    },
+    {
+      "model": "pythia-2.8b",
+      "family": "pythia",
+      "routes": 64,
+      "attention": {
+        "worst": 0.40186064783274683,
+        "random": 0.5701293368367756,
+        "learned": 0.6499701547085475,
+        "best": 0.7187688996509342
+      },
+      "original_best_attention": 0.77456844972554,
+      "original_worst_attention": 0.4319636526579453,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.20208158666197779,
+          "minus_bplus": 0.002811133989841676,
+          "Tplus": 0.0407733243156532,
+          "mplus_ref": 0.24566604496747266
+        },
+        "random_expectation": {
+          "Gplus": 1.2214785867222377,
+          "minus_bplus": 0.034563277060583195,
+          "Tplus": 0.11978312250961413,
+          "mplus_ref": 1.3758249862924352
+        },
+        "learned": {
+          "Gplus": 2.6176658344396304,
+          "minus_bplus": 0.09430804646245931,
+          "Tplus": -0.07383509233123402,
+          "mplus_ref": 2.638138788570856
+        },
+        "best": {
+          "Gplus": 4.598010358436938,
+          "minus_bplus": 0.5712972139999195,
+          "Tplus": -2.460669632217002,
+          "mplus_ref": 2.7086379402198557
+        }
+      },
+      "best_beats_learned": 57,
+      "best_beats_original_best": 10,
+      "reference_error": 1.5543122344752192e-15,
+      "attention_replay_error": 1.5156170374286404e-08
+    },
+    {
+      "model": "pythia-410m",
+      "family": "pythia",
+      "routes": 36,
+      "attention": {
+        "worst": 0.30539765171661554,
+        "random": 0.4638658354339108,
+        "learned": 0.644358305603707,
+        "best": 0.7591789550372265
+      },
+      "original_best_attention": 0.7871245683105192,
+      "original_worst_attention": 0.2399998126859551,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.18425032218409565,
+          "minus_bplus": 0.0028677356420980606,
+          "Tplus": 0.03590596440814593,
+          "mplus_ref": 0.22302402223433965
+        },
+        "random_expectation": {
+          "Gplus": 1.1684738725640398,
+          "minus_bplus": 0.01565542301144577,
+          "Tplus": 0.052629011262289235,
+          "mplus_ref": 1.2367583068377745
+        },
+        "learned": {
+          "Gplus": 2.3499008116144404,
+          "minus_bplus": 0.03777304398383386,
+          "Tplus": 0.43961955046083434,
+          "mplus_ref": 2.8272934060591086
+        },
+        "best": {
+          "Gplus": 4.150075077392285,
+          "minus_bplus": 0.03556028221707528,
+          "Tplus": -0.15365938339316348,
+          "mplus_ref": 4.031975976216196
+        }
+      },
+      "best_beats_learned": 35,
+      "best_beats_original_best": 16,
+      "reference_error": 8.881784197001252e-16,
+      "attention_replay_error": 1.6166250227378498e-08
+    },
+    {
+      "model": "pythia-70m",
+      "family": "pythia",
+      "routes": 10,
+      "attention": {
+        "worst": 0.07672571297624743,
+        "random": 0.2355474096379039,
+        "learned": 0.5271428315227654,
+        "best": 0.5959043170012498
+      },
+      "original_best_attention": 0.6066486473881793,
+      "original_worst_attention": 0.057276204762143915,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.4294906017148128,
+          "minus_bplus": 0.006673188866612161,
+          "Tplus": -0.054502474727036135,
+          "mplus_ref": 0.3816613158543888
+        },
+        "random_expectation": {
+          "Gplus": 2.7693558359859485,
+          "minus_bplus": 0.04045855081549867,
+          "Tplus": -0.7542895302299343,
+          "mplus_ref": 2.055524856571513
+        },
+        "learned": {
+          "Gplus": 5.989061237990712,
+          "minus_bplus": 0.09382633950819519,
+          "Tplus": -0.633129917014092,
+          "mplus_ref": 5.449757660484815
+        },
+        "best": {
+          "Gplus": 11.100395642320006,
+          "minus_bplus": 0.1192333181390494,
+          "Tplus": -3.579172191223259,
+          "mplus_ref": 7.640456769235797
+        }
+      },
+      "best_beats_learned": 10,
+      "best_beats_original_best": 3,
+      "reference_error": 3.552713678800501e-15,
+      "attention_replay_error": 4.0553325697523235e-09
+    }
+  ],
+  "families": [
+    {
+      "family": "gpt2",
+      "models": 2,
+      "routes": 24,
+      "attention": {
+        "worst": 0.34522388814231103,
+        "random": 0.6073916969797163,
+        "learned": 0.662381841278443,
+        "best": 0.80152655815065
+      },
+      "original_best_attention": 0.8293800977412396,
+      "original_worst_attention": 0.44105367053617206,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.5837678430925108,
+          "minus_bplus": 0.0069840358164490034,
+          "Tplus": 0.4671314430972787,
+          "mplus_ref": 1.0578833220062385
+        },
+        "random_expectation": {
+          "Gplus": 4.889028702674064,
+          "minus_bplus": 0.14497858138667977,
+          "Tplus": 0.7817373496098763,
+          "mplus_ref": 5.8157446336706204
+        },
+        "learned": {
+          "Gplus": 8.403917241337732,
+          "minus_bplus": 0.1465955859856204,
+          "Tplus": 1.8241379202386563,
+          "mplus_ref": 10.374650747562008
+        },
+        "best": {
+          "Gplus": 14.41917894884378,
+          "minus_bplus": 0.4363461553930604,
+          "Tplus": 0.6861128346614667,
+          "mplus_ref": 15.541637938898305
+        }
+      },
+      "best_beats_learned": 24,
+      "best_beats_original_best": 4
+    },
+    {
+      "family": "pythia",
+      "models": 6,
+      "routes": 193,
+      "attention": {
+        "worst": 0.2978615962740141,
+        "random": 0.45196728623775656,
+        "learned": 0.6218968757940643,
+        "best": 0.6983174210969998
+      },
+      "original_best_attention": 0.7337332916155965,
+      "original_worst_attention": 0.2391324173162574,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.29686752287109025,
+          "minus_bplus": 0.004383245393500929,
+          "Tplus": 0.057454779405172546,
+          "mplus_ref": 0.35870554766976376
+        },
+        "random_expectation": {
+          "Gplus": 1.837750875594267,
+          "minus_bplus": 0.04092235862332026,
+          "Tplus": -0.009111885097375125,
+          "mplus_ref": 1.8695613491202123
+        },
+        "learned": {
+          "Gplus": 3.7453991855206694,
+          "minus_bplus": 0.07285105864652729,
+          "Tplus": 0.5329151397437577,
+          "mplus_ref": 4.3511653839109545
+        },
+        "best": {
+          "Gplus": 7.331261444005771,
+          "minus_bplus": 0.2585930087437064,
+          "Tplus": -1.5999806618002679,
+          "mplus_ref": 5.9898737909492095
+        }
+      },
+      "best_beats_learned": 171,
+      "best_beats_original_best": 54
+    },
+    {
+      "family": "olmo",
+      "models": 7,
+      "routes": 223,
+      "attention": {
+        "worst": 0.36429752791362946,
+        "random": 0.5134755031901053,
+        "learned": 0.6642844037310571,
+        "best": 0.7688788002085842
+      },
+      "original_best_attention": 0.7972633067771013,
+      "original_worst_attention": 0.3975807778744718,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.7235730473355079,
+          "minus_bplus": 0.009679042803709239,
+          "Tplus": 0.24657209399650906,
+          "mplus_ref": 0.9798241841357261
+        },
+        "random_expectation": {
+          "Gplus": 5.1624933221770934,
+          "minus_bplus": 0.13510316701847214,
+          "Tplus": 0.4588087760503018,
+          "mplus_ref": 5.756405265245867
+        },
+        "learned": {
+          "Gplus": 13.46449139050909,
+          "minus_bplus": 0.23554740777937838,
+          "Tplus": 2.067746007788528,
+          "mplus_ref": 15.767784806076998
+        },
+        "best": {
+          "Gplus": 23.074747697620616,
+          "minus_bplus": 0.6425752151880726,
+          "Tplus": -0.5285094690526577,
+          "mplus_ref": 23.188813443756032
+        }
+      },
+      "best_beats_learned": 202,
+      "best_beats_original_best": 47
+    },
+    {
+      "family": "qwen2",
+      "models": 4,
+      "routes": 135,
+      "attention": {
+        "worst": 0.24542505905120096,
+        "random": 0.3295386633034163,
+        "learned": 0.5808245975988143,
+        "best": 0.7495347566954176
+      },
+      "original_best_attention": 0.7876424574005527,
+      "original_worst_attention": 0.2560506960144846,
+      "margin_parts": {
+        "worst": {
+          "Gplus": 0.04341904180155104,
+          "minus_bplus": 0.0006542614502095266,
+          "Tplus": 0.01649498448115287,
+          "mplus_ref": 0.06056828773291344
+        },
+        "random_expectation": {
+          "Gplus": 1.544241892201239,
+          "minus_bplus": 0.029532089714227536,
+          "Tplus": 0.3300653734142082,
+          "mplus_ref": 1.903839355329675
+        },
+        "learned": {
+          "Gplus": 5.760031715496358,
+          "minus_bplus": 0.09418767232988728,
+          "Tplus": 1.779859390893398,
+          "mplus_ref": 7.634078778719642
+        },
+        "best": {
+          "Gplus": 13.022053231037887,
+          "minus_bplus": 0.28713648627305816,
+          "Tplus": 0.4465045024920389,
+          "mplus_ref": 13.755694219802985
+        }
+      },
+      "best_beats_learned": 120,
+      "best_beats_original_best": 21
+    }
+  ],
+  "routes": 575,
+  "reference_distances": [
+    0,
+    100
+  ],
+  "queries_per_route": 150000,
+  "random_draws": 8,
+  "original_controls_reused": [
+    "learned",
+    "random"
+  ],
+  "largest_reference_replay_error": 4.973799150320701e-14,
+  "largest_learned_attention_replay_error": 2.673451023144091e-06
+}
